@@ -1,139 +1,453 @@
 /* =====================================================================
-   "Nova Compact" – userChrome.css für Firefox Nova (157+)
-   Zen/Vivaldi-Stil: kompakte Leisten, schwebender Inhalt,
-   neu gestaltete vertikale Tab-Leiste, Farben frei anpassbar.
+   "Windrad Glass" – userChrome.css für Firefox (157+ / Nova)
+   Zen/Vivaldi-Design: Top-Tabs im Hanami-Glas-Look, schwebender Inhalt
+   mit 1px-Rahmen, schwebende Strg+F-Leiste, vertikale Tabs optional,
+   alle Glas-, Tab- und Popup-Farben passen sich dynamisch dem Theme an.
 
    Voraussetzung: about:config ->
    toolkit.legacyUserProfileCustomizations.stylesheets = true
+   Für Tabs oben: sidebar.verticalTabs = false
    ===================================================================== */
 
 
 /* ---------------------------------------------------------------------
-   1) FARBEN & MASSE
-   Standard: Farben kommen direkt aus dem Nova-Design.
-   Eigene Farbe? Einfach den var(...)-Teil durch einen Hex-Wert ersetzen,
-   z. B.  --en-accent: #9b6bff;
+   1) FARBEN, THEME-ADAPTIVES GLAS & MASSE
+   Alle Glas-Tokens werden direkt aus den aktiven Theme-Variablen
+   (--wd-night, --wd-wine, --wd-panel, --wd-accent, --wd-text) bzw.
+   dem aktiven Firefox-Theme berechnet -> jeder Farbwechsel färbt
+   Tabs, Adressleiste, Popups, Findbar und Statusbar automatisch mit.
    --------------------------------------------------------------------- */
 :root {
   --en-bg:            var(--toolbar-bgcolor);
-  --en-surface:       color-mix(in srgb, var(--toolbar-color) 7%, transparent);
-  --en-surface-hover: color-mix(in srgb, var(--toolbar-color) 12%, transparent);
-  --en-border:        color-mix(in srgb, var(--toolbar-color) 12%, transparent);
+  --en-text:          var(--wd-text, var(--toolbar-color, #eef1f6));
+  --en-text-muted:    color-mix(in srgb, var(--en-text) 62%, transparent);
   --en-accent:        var(--color-accent-primary, AccentColor);
-  --en-accent-2:      var(--color-accent-primary, AccentColor);
+  --en-accent-2:      var(--wd-accent2, var(--en-accent));
   --en-accent-soft:   color-mix(in srgb, var(--en-accent) 22%, transparent);
-  --en-text:          var(--toolbar-color);
-  --en-text-muted:    color-mix(in srgb, var(--toolbar-color) 65%, transparent);
 
-  --en-radius:        8px;
-  --en-radius-big:    12px;
-  --en-urlbar-radius: 10px;   /* Rundung der Adressleiste */
-  --en-tab-height:    28px;
+  /* Basis-Flächen aus dem aktiven Theme (Fallback: dunkles Firefox-UI) */
+  --en-glass-tint:    var(--wd-panel, var(--arrowpanel-background, #1c1b22));
+  --en-glass-depth:   var(--wd-night, var(--lwt-accent-color, #111318));
+  --en-glass-warmth:  var(--wd-wine, var(--wd-violet, var(--en-glass-tint)));
+
+  --en-surface:       color-mix(in srgb, var(--en-text) 7%, transparent);
+  --en-surface-hover: color-mix(in srgb, var(--en-text) 12%, transparent);
+  --en-border:        color-mix(in srgb, var(--en-text) 12%, transparent);
+
+  /* Maße */
+  --en-radius:        9px;
+  --en-radius-big:    14px;
+  --en-urlbar-radius: 10px;
+  --en-tab-height:    30px;
   --en-vtab-height:   32px;
-  --en-gap:           6px;
+  --en-gap:           8px;
   --en-sidebar-width: 210px;
-  --en-tab-max-width: 170px;  /* Standard Firefox: 225px */
+  --en-tab-max-width: 190px;  /* Standard Firefox: 225px */
 
-  /* Glas-Effekt (ohne Blur -> kein Leistungsverlust) */
-  /* Aktiver Tab: helle Umrandung (mehr weiß = heller) */
-  --en-active-border: color-mix(in srgb, var(--en-accent) 45%, white);
-  --en-active-bg:     color-mix(in srgb, var(--en-accent) 22%, var(--en-glass-hover));
-  --en-glass:         color-mix(in srgb, white 6%, transparent);
-  --en-glass-hover:   color-mix(in srgb, white 10%, transparent);
-  --en-glass-border:  color-mix(in srgb, white 14%, transparent);
-  /* Dropdowns/Popups: "Apple-Glas" = stark getönt + Blur + Sättigung */
-  --en-popup-bg:      color-mix(in srgb, var(--arrowpanel-background, #1c1b22) 82%, transparent);
-  --en-popup-blur:    blur(24px) saturate(160%);
-  --en-glass-shine:   inset 0 1px 0 color-mix(in srgb, white 12%, transparent);
+  /* Themenabhängiges Glas (kein starres Weiß -> folgt jeder Palette) */
+  --en-glass:           color-mix(in srgb, var(--en-accent) 6%, color-mix(in srgb, var(--en-glass-tint) 42%, color-mix(in srgb, var(--en-text) 5%, transparent)));
+  --en-glass-hover:     color-mix(in srgb, var(--en-accent) 12%, color-mix(in srgb, var(--en-glass-tint) 48%, color-mix(in srgb, var(--en-text) 9%, transparent)));
+  --en-glass-border:    color-mix(in srgb, var(--en-accent) 18%, color-mix(in srgb, var(--en-text) 12%, transparent));
+  --en-glass-shine:     inset 0 1px 0 color-mix(in srgb, var(--en-accent) 15%, color-mix(in srgb, white 10%, transparent));
+
+  /* Inaktive Tabs (dezent abgedimmt, wie Vivaldi) vs. Hover */
+  --en-tab-inactive-bg:     color-mix(in srgb, var(--en-glass-depth) 34%, transparent);
+  --en-tab-inactive-border: color-mix(in srgb, var(--en-text) 6%, transparent);
+  --en-tab-hover-bg:        color-mix(in srgb, var(--en-accent) 11%, color-mix(in srgb, var(--en-text) 8%, transparent));
+  --en-tab-hover-border:    color-mix(in srgb, var(--en-accent) 24%, color-mix(in srgb, var(--en-text) 10%, transparent));
+
+  /* Aktiver Tab: vertikaler Theme-Verlauf + Akzent-Kante + Tiefenschatten */
+  --en-active-top:      color-mix(in srgb, var(--en-accent) 26%, color-mix(in srgb, var(--en-glass-warmth) 86%, transparent));
+  --en-active-bottom:   color-mix(in srgb, var(--en-accent) 13%, color-mix(in srgb, var(--en-glass-tint) 92%, transparent));
+  --en-active-bg:       color-mix(in srgb, var(--en-accent) 24%, var(--en-glass-warmth)); /* Farb-Token für windrad-player.uc.js */
+  --en-active-gradient: linear-gradient(180deg, var(--en-active-top) 0%, var(--en-active-bottom) 100%);
+  --en-active-border:   color-mix(in srgb, var(--en-accent) 52%, color-mix(in srgb, var(--en-text) 16%, transparent));
+  --en-active-shadow:   0 2px 10px color-mix(in srgb, var(--en-glass-depth) 65%, rgba(0, 0, 0, 0.55)), inset 0 1px 0 color-mix(in srgb, var(--en-accent) 24%, color-mix(in srgb, white 12%, transparent));
+
+  /* Angepinnte Tabs (kompakter "Essentials"-Look) */
+  --en-pinned-bg:       color-mix(in srgb, var(--en-glass-warmth) 48%, transparent);
+  --en-pinned-border:   color-mix(in srgb, var(--en-text) 9%, transparent);
+  --en-pinned-shadow:   0 2px 12px color-mix(in srgb, var(--en-accent) 20%, transparent), inset 0 1px 0 color-mix(in srgb, var(--en-accent) 24%, transparent);
+
+  /* Milchglas für Popups, Findbar, Statusbar & URL-Dropdown */
+  --en-popup-bg:        color-mix(in srgb, var(--en-accent) 6%, color-mix(in srgb, var(--en-glass-tint) 82%, transparent));
+  --en-popup-border:    color-mix(in srgb, var(--en-accent) 24%, color-mix(in srgb, var(--en-text) 12%, transparent));
+  --en-popup-shadow:    0 14px 34px color-mix(in srgb, var(--en-glass-depth) 70%, rgba(0, 0, 0, 0.55)), inset 0 1px 0 color-mix(in srgb, var(--en-accent) 16%, color-mix(in srgb, white 10%, transparent));
+  --en-popup-blur:      blur(20px) saturate(145%);
+  --en-open-border:     color-mix(in srgb, var(--en-accent) 55%, var(--en-glass-border));
+
+  /* UI-Schrift (Inter falls lokal installiert, sonst Windows 11 Segoe UI Variable) */
+  --en-font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
 
-/* Hintergründe NICHT überschreiben -> Nova-Gradient bleibt sichtbar */
+#navigator-toolbox,
+#sidebar-main,
+panel,
+menupopup,
+findbar,
+#statuspanel {
+  font-family: var(--en-font);
+}
+
+/* Leisten durchsichtig lassen -> Fensterverlauf geht nahtlos durch */
 #navigator-toolbox,
 #TabsToolbar,
-#nav-bar {
+#nav-bar,
+#PersonalToolbar {
   border: none !important;
-}
-#nav-bar {
+  box-shadow: none !important;
   background: transparent !important;
 }
 
 
 /* ---------------------------------------------------------------------
-   3) KOMPAKTE HORIZONTALE TAB-LEISTE
+   2) HORIZONTALE TOP-TABS (Vivaldi Hanami-Stil + Theme-Glas)
    --------------------------------------------------------------------- */
 :root {
   --tab-min-height: var(--en-tab-height) !important;
-  --tab-block-margin: 3px !important;
+  --tab-block-margin: 2px !important;
+  --space-above-tabbar: 0px !important;
   --toolbarbutton-inner-padding: 6px !important;
   --tab-border-radius: var(--en-radius) !important;
 }
 
+#titlebar,
+#TabsToolbar {
+  margin-top: 0 !important;
+  padding-block: 0 !important;
+  min-height: 0 !important;
+}
+
+#TabsToolbar {
+  padding-inline: 6px 0 !important;
+  align-items: stretch !important;
+}
+
+#TabsToolbar-customization-target {
+  align-items: stretch !important;
+  padding-block: 0 !important;
+  margin-block: 0 !important;
+  min-height: 0 !important;
+}
+
+.titlebar-spacer[type="pre-tabs"] {
+  width: 4px !important;
+}
+.titlebar-spacer[type="post-tabs"] {
+  width: 8px !important;
+}
+
+#tabbrowser-tabs {
+  --tab-max-width: var(--en-tab-max-width) !important;
+  min-height: 0 !important;
+  padding-block: 0 !important;
+  margin-block: 0 !important;
+}
+
+#tabbrowser-tabs:not([orient="vertical"]) #tabbrowser-arrowscrollbox {
+  align-items: stretch !important;
+  padding-block: 0 !important;
+  margin-block: 0 !important;
+}
+
 #TabsToolbar .tabbrowser-tab {
-  min-height: var(--en-tab-height) !important;
+  min-height: calc(var(--en-tab-height) + 3px) !important;
+  padding-block: 0 !important;
+  padding-inline: 2px !important;
+  margin-block: 0 !important;
+  align-self: stretch !important;
   font-size: 12px !important;
 }
 
-/* alle Tabs als dezente "Pillen" sichtbar */
-/* Breite über Firefox' eigene Variable -> Schließ-Animation, Platzhalter
-   und "+"-Button rechnen mit derselben Breite: keine Lücke, kein Springen */
-#tabbrowser-tabs {
-  --tab-max-width: var(--en-tab-max-width) !important;
-}
-
-#TabsToolbar .tabbrowser-tab {
-  padding-inline: 2px !important;
-}
-
-#TabsToolbar .tab-background {
+/* Basis für alle Top-Tabs (klickbarer Tab-Bereich füllt volle Höhe, Pille hat oben 2px und unten 1px Luft) */
+#tabbrowser-tabs:not([orient="vertical"]) .tab-background {
+  margin-block: 2px 1px !important;
   border-radius: var(--en-radius) !important;
-  border: 1px solid var(--en-glass-border) !important;
-  background: var(--en-glass) !important;
-  box-shadow: var(--en-glass-shine) !important;
+  border: 1px solid var(--en-tab-inactive-border) !important;
+  background: var(--en-tab-inactive-bg) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition:
+    background 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 180ms ease !important;
 }
 
-#TabsToolbar .tabbrowser-tab:not([selected]):hover .tab-background {
-  background: var(--en-glass-hover) !important;
-}
-
-#TabsToolbar .tabbrowser-tab:not([selected]) .tab-label {
-  opacity: 0.75;
-}
-
-/* aktiver Tab: Nova-Farbe als Rahmen + leichter Glow */
-#TabsToolbar .tabbrowser-tab[selected] .tab-background {
-  background: var(--en-active-bg) !important;
-  border-color: var(--en-active-border) !important;
-  box-shadow: 0 0 0 1px var(--en-active-border), var(--en-glass-shine) !important;
-}
-
-/* Schließen-Button nur bei Hover/aktivem Tab */
-#TabsToolbar .tabbrowser-tab:not([selected]):not(:hover) .tab-close-button {
+/* Trennlinien zwischen Tabs ausblenden */
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab::after,
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab::before {
   opacity: 0 !important;
 }
 
-/* Fenster-Buttons & Leiste etwas flacher */
-#TabsToolbar .titlebar-button {
-  padding-block: 6px !important;
+/* INAKTIVE TABS: Titel & Favicon dezent gedimmt */
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([selected]) .tab-label {
+  opacity: 0.50 !important;
+  font-weight: 400 !important;
+  transition: opacity 150ms ease !important;
 }
 
-/* Navigationsleiste kompakter */
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([selected]) .tab-icon-image {
+  opacity: 0.58 !important;
+  filter: saturate(0.55) !important;
+  transition: opacity 150ms ease, filter 150ms ease, transform 160ms ease !important;
+}
+
+/* Hover auf inaktiven Tabs: Theme-Glas hellt sanft auf */
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([selected]):hover .tab-background {
+  background: var(--en-tab-hover-bg) !important;
+  border-color: var(--en-tab-hover-border) !important;
+  box-shadow: var(--en-glass-shine) !important;
+}
+
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([selected]):hover .tab-label {
+  opacity: 0.94 !important;
+}
+
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([selected]):hover .tab-icon-image {
+  opacity: 1 !important;
+  filter: saturate(1) !important;
+}
+
+#tabbrowser-tabs:not([orient="vertical"]) .tab-content {
+  transition: transform 160ms ease !important;
+}
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([selected]):hover .tab-content {
+  transform: translateY(-1px);
+}
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:hover .tab-icon-image {
+  transform: scale(1.08);
+}
+
+/* AKTIVER TAB: vertikaler Theme-Verlauf, Akzent-Kante & inneres Glanzlicht */
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[selected] .tab-background {
+  background: var(--en-active-gradient) !important;
+  border: 1px solid var(--en-active-border) !important;
+  box-shadow: var(--en-active-shadow) !important;
+  outline: none !important;
+}
+
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[selected] .tab-label {
+  color: var(--en-text) !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[selected] .tab-icon-image {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* Feiner 2px-Ladebalken im ladenden Tab (in Theme-Akzentfarbe) */
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[busy] .tab-background::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--en-accent), var(--en-accent-2), transparent);
+  animation: en-tab-progress 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes en-tab-progress {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Angepinnte Top-Tabs im "Essentials"-Look */
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[pinned] .tab-background {
+  background: var(--en-pinned-bg) !important;
+  border: 1px solid var(--en-pinned-border) !important;
+}
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[pinned]:not([selected]) .tab-icon-image {
+  opacity: 0.88 !important;
+  filter: saturate(0.9) !important;
+}
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[pinned][selected] .tab-background {
+  background: var(--en-active-gradient) !important;
+  border-color: color-mix(in srgb, var(--en-accent) 64%, transparent) !important;
+  box-shadow: var(--en-pinned-shadow) !important;
+}
+
+/* Schlafende / entladene Tabs leicht abdunkeln */
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:is([pending], [discarded]):not(:hover) .tab-icon-stack,
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:is([pending], [discarded]):not(:hover) .tab-label-container {
+  opacity: 0.42 !important;
+  filter: grayscale(0.6);
+  transition: opacity 150ms ease;
+}
+
+/* Weicher Titel-Auslauf bei langen Tab-Titeln */
+#tabbrowser-tabs:not([orient="vertical"]) .tab-label {
+  text-overflow: clip !important;
+}
+#tabbrowser-tabs:not([orient="vertical"]) .tab-label-container {
+  mask-image: linear-gradient(to left, transparent 0, black 22px) !important;
+}
+
+/* Container-Tab-Indikator rund an die Pille anpassen */
+#tabbrowser-tabs:not([orient="vertical"]) .tab-context-line {
+  margin: 0 8px !important;
+  height: 2px !important;
+  border-radius: 99px !important;
+}
+
+/* "+"-Button für neue Tabs: Glas-Pille + 90°-Drehung beim Hover */
+#TabsToolbar #tabs-newtab-button,
+#TabsToolbar #new-tab-button {
+  min-height: 0 !important;
+  padding-block: 2px 1px !important;
+  margin-block: 0 !important;
+  align-self: stretch !important;
+}
+#TabsToolbar #tabs-newtab-button > .toolbarbutton-icon,
+#TabsToolbar #new-tab-button > .toolbarbutton-icon {
+  box-sizing: border-box !important;
+  height: var(--en-tab-height) !important;
+  width: var(--en-tab-height) !important;
+  padding: 7px !important;
+  border: 1px solid var(--en-tab-inactive-border) !important;
+  border-radius: var(--en-radius) !important;
+  background: var(--en-tab-inactive-bg) !important;
+  opacity: 0.82;
+  transition:
+    rotate 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease !important;
+}
+
+#TabsToolbar #tabs-newtab-button:hover > .toolbarbutton-icon,
+#TabsToolbar #new-tab-button:hover > .toolbarbutton-icon {
+  opacity: 1;
+  rotate: 90deg;
+  color: var(--en-accent) !important;
+  fill: var(--en-accent) !important;
+  border-color: var(--en-open-border) !important;
+  background: var(--en-glass-hover) !important;
+  box-shadow: 0 0 10px var(--en-accent-soft) !important;
+}
+
+/* Scroll-Pfeile bei vielen Top-Tabs */
+#tabbrowser-arrowscrollbox::part(scrollbutton-up),
+#tabbrowser-arrowscrollbox::part(scrollbutton-down) {
+  border-radius: var(--en-radius) !important;
+  margin-block: 3px !important;
+  transition: background-color 140ms ease !important;
+}
+#tabbrowser-arrowscrollbox::part(scrollbutton-up):hover,
+#tabbrowser-arrowscrollbox::part(scrollbutton-down):hover {
+  background-color: var(--en-glass-hover) !important;
+}
+
+/* Runde Schließen-Buttons (falls per userchrome.no-close-button=false sichtbar) */
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:hover .tab-close-button {
+  width: 20px !important;
+  height: 20px !important;
+  padding: 4px !important;
+  border-radius: 50% !important;
+}
+#tabbrowser-tabs:not([orient="vertical"]) .tab-close-button:hover {
+  background-color: color-mix(in srgb, var(--en-close-hover) 22%, transparent) !important;
+  color: var(--en-close-hover) !important;
+  fill: var(--en-close-hover) !important;
+}
+
+/* Fenster-Buttons (_ □ ×) kompakt & auf exakt gleicher Höhe wie die Tabs */
+#TabsToolbar .titlebar-buttonbox-container {
+  align-items: center !important;
+  min-height: 0 !important;
+  height: calc(var(--en-tab-height) + 3px) !important;
+}
+#TabsToolbar .titlebar-button {
+  min-height: 0 !important;
+  height: var(--en-tab-height) !important;
+  padding-block: 0 !important;
+  border-radius: 8px !important;
+  margin: 2px 1px 1px !important;
+  transition: background-color 140ms ease, scale 120ms ease !important;
+}
+#TabsToolbar .titlebar-button:not(.titlebar-close):hover {
+  background-color: var(--en-glass-hover) !important;
+}
+#TabsToolbar .titlebar-close:hover {
+  background-color: rgba(232, 72, 95, 0.78) !important;
+  color: #ffffff !important;
+}
+
+
+/* ---------------------------------------------------------------------
+   3) NAVIGATIONSLEISTE, ADRESSLEISTE & TOOLBAR-BUTTONS
+   --------------------------------------------------------------------- */
 #nav-bar {
-  padding-block: 2px !important;
+  --toolbarbutton-outer-padding: 1px !important;
+  padding-block: 0 3px !important;
+  padding-inline: 6px !important;
+  min-height: 0 !important;
+}
+
+#PersonalToolbar {
+  padding-inline: 6px !important;
+  padding-block: 0 4px !important;
+}
+
+#PersonalToolbar toolbarbutton.bookmark-item {
+  border-radius: 7px !important;
+  padding: 3px 7px !important;
+  transition: background-color 140ms ease, scale 120ms ease !important;
+}
+#PersonalToolbar toolbarbutton.bookmark-item:hover {
+  background-color: var(--en-glass-hover) !important;
+}
+
+/* Weiche Hover- & Klick-Reaktion für alle Leisten-Buttons (Vivaldi-Taktilität) */
+#nav-bar toolbarbutton,
+#TabsToolbar toolbarbutton:not(.titlebar-button) {
+  border-radius: 8px !important;
+  transition: scale 120ms ease !important;
+}
+#nav-bar toolbarbutton:not([disabled]):active,
+#TabsToolbar toolbarbutton:not(.titlebar-button, [disabled]):active {
+  scale: 0.92;
+}
+#nav-bar toolbarbutton > .toolbarbutton-icon,
+#nav-bar toolbarbutton > .toolbarbutton-badge-stack,
+#nav-bar toolbarbutton > .toolbarbutton-text,
+#TabsToolbar toolbarbutton:not(.titlebar-button) > .toolbarbutton-icon,
+#TabsToolbar toolbarbutton:not(.titlebar-button) > .toolbarbutton-badge-stack {
+  border-radius: 8px !important;
+  transition: background-color 140ms ease, box-shadow 140ms ease !important;
+}
+#nav-bar toolbarbutton:not([disabled]):hover > .toolbarbutton-icon,
+#nav-bar toolbarbutton:not([disabled]):hover > .toolbarbutton-badge-stack,
+#nav-bar toolbarbutton:not([disabled]):hover > .toolbarbutton-text,
+#TabsToolbar toolbarbutton:not(.titlebar-button, #tabs-newtab-button, #new-tab-button, [disabled]):hover > .toolbarbutton-icon,
+#TabsToolbar toolbarbutton:not(.titlebar-button, [disabled]):hover > .toolbarbutton-badge-stack {
+  background: var(--en-glass-hover) !important;
+  box-shadow: var(--en-glass-shine) !important;
 }
 
 #urlbar-container {
-  --urlbar-container-height: 32px !important;
+  --urlbar-container-height: 30px !important;
+  padding-block: 0 !important;
+  margin-block: 0 !important;
 }
 
 #urlbar {
   --urlbar-height: 28px !important;
-  --urlbar-toolbar-height: 32px !important;
+  --urlbar-toolbar-height: 30px !important;
 }
 
-/* Nova malt die Leiste über Variablen -> die auch auf Glas setzen */
+/* Firefox-Toolbar-Feldvariablen auf Theme-Glas setzen */
 :root {
   --toolbar-field-background-color: var(--en-glass) !important;
-  --toolbar-field-focus-background-color: var(--en-glass-hover) !important;
+  --toolbar-field-focus-background-color: var(--en-popup-bg) !important;
   --toolbar-field-border-color: var(--en-glass-border) !important;
 }
 
@@ -150,28 +464,23 @@
   border: 1px solid var(--en-glass-border) !important;
   background: var(--en-glass) !important;
   box-shadow: var(--en-glass-shine) !important;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease !important;
 }
 
-/* geöffnete Vorschlagsliste: Apple-Prinzip – kaum durchsichtig,
-   dafür unscharfer Hintergrund. Blur läuft nur solange sie offen ist. */
-#urlbar[open] > #urlbar-background,
-#urlbar[open] > .urlbar-background {
-  border-radius: var(--en-urlbar-radius) !important;
-  background: var(--en-popup-bg) !important;
-  backdrop-filter: var(--en-popup-blur) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), var(--en-glass-shine) !important;
-}
-
-/* Glas auch für Buttons, Such-/Identity-Chips und Sidebar */
-#nav-bar toolbarbutton:not([disabled]):hover > .toolbarbutton-icon,
-#nav-bar toolbarbutton:not([disabled]):hover > .toolbarbutton-badge-stack,
-#nav-bar toolbarbutton:not([disabled]):hover > .toolbarbutton-text {
+#urlbar:not([focused], [open]):hover #urlbar-background,
+#urlbar:not([focused], [open]):hover .urlbar-background {
   background: var(--en-glass-hover) !important;
-  box-shadow: var(--en-glass-shine) !important;
+  border-color: color-mix(in srgb, var(--en-accent) 34%, var(--en-glass-border)) !important;
 }
 
-/* Chips in der Adressleiste (Suchmaschinen-Auswahl, Identity usw.)
-   Firefox setzt diese Variablen teils direkt auf #urlbar -> dort überschreiben */
+#urlbar[focused] .urlbar-background,
+#urlbar[focused] #urlbar-background {
+  background: color-mix(in srgb, var(--en-accent) 7%, color-mix(in srgb, var(--en-glass-tint) 68%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--en-accent) 60%, transparent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--en-accent) 16%, transparent), var(--en-glass-shine) !important;
+}
+
+/* Chips in der Adressleiste (Suchmaschinen-Auswahl, Identity, Schutzschild) */
 :root, #nav-bar, #urlbar, #urlbar-input-container {
   --urlbar-box-bgcolor: var(--en-glass) !important;
   --urlbar-box-hover-bgcolor: var(--en-glass-hover) !important;
@@ -188,8 +497,7 @@
   background-color: var(--en-glass) !important;
   background-image: none !important;
 }
-/* Suchmaschinen-Chip ist ein <moz-button> (Shadow-DOM, innen
-   span.button-background). Von außen nur per Variablen + ::part stylbar. */
+
 moz-button.searchmode-switcher,
 #urlbar moz-button,
 #urlbar-input-container moz-button,
@@ -201,7 +509,7 @@ moz-button.searchmode-switcher,
   --button-background-color-ghost-hover: var(--en-glass-hover) !important;
   --button-background-color-ghost-active: var(--en-glass-hover) !important;
   --button-border-color: var(--en-glass-border) !important;
-  --button-border-color-hover: var(--en-glass-border) !important;
+  --button-border-color-hover: var(--en-open-border) !important;
   --button-border-radius: calc(var(--en-urlbar-radius) - 3px) !important;
 }
 moz-button.searchmode-switcher::part(button),
@@ -216,7 +524,6 @@ moz-button.searchmode-switcher:hover::part(button),
   background-color: var(--en-glass-hover) !important;
 }
 
-/* Fallback unabhängig vom Namen: erstes Element im Eingabefeld = Chip */
 #urlbar-input-container > :first-child:not(#urlbar-input, .urlbar-input-box),
 .urlbar-input-container > :first-child:not(#urlbar-input, .urlbar-input-box),
 #urlbar-input-container > :first-child:not(#urlbar-input, .urlbar-input-box) > *,
@@ -250,13 +557,6 @@ moz-button.searchmode-switcher:hover::part(button),
 }
 
 
-#urlbar[focused] .urlbar-background,
-#urlbar[focused] #urlbar-background {
-  border-color: var(--en-accent) !important;
-  box-shadow: 0 0 0 2px var(--en-accent-soft) !important;
-}
-
-
 /* ---------------------------------------------------------------------
    4) "Extension (B...ew Tab Page)" -> nur das Icon
    --------------------------------------------------------------------- */
@@ -272,8 +572,8 @@ moz-button.searchmode-switcher:hover::part(button),
 
 
 /* ---------------------------------------------------------------------
-   5) VERTIKALE TAB-LEISTE
-   Breite/Größe steuert Nova selbst (per Maus ziehbar) – hier nur Optik.
+   5) VERTIKALE TAB-LEISTE (falls sidebar.verticalTabs = true)
+   Nutzt dieselben Theme-Glas-Tokens wie oben.
    --------------------------------------------------------------------- */
 #sidebar-main {
   background: var(--en-glass) !important;
@@ -282,6 +582,7 @@ moz-button.searchmode-switcher:hover::part(button),
 
 #tabbrowser-tabs[orient="vertical"] {
   border: none !important;
+  --tab-border-radius: var(--en-radius) !important;
 }
 
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab {
@@ -289,26 +590,42 @@ moz-button.searchmode-switcher:hover::part(button),
   padding-block: 2px !important;
 }
 
-#tabbrowser-tabs[orient="vertical"] .tab-background {
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab,
+#tabbrowser-tabs[orient="vertical"] .tab-stack,
+#tabbrowser-tabs[orient="vertical"] .tab-background,
+#tabbrowser-tabs[orient="vertical"] .tab-background::before,
+#tabbrowser-tabs[orient="vertical"] .tab-background::after {
   border-radius: var(--en-radius) !important;
-  border: 1px solid var(--en-glass-border) !important;
-  background: var(--en-glass) !important;
-  box-shadow: var(--en-glass-shine) !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab,
+#tabbrowser-tabs[orient="vertical"] .tab-background {
+  outline: none !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tab-background {
+  border: 1px solid var(--en-tab-inactive-border) !important;
+  background: var(--en-tab-inactive-bg) !important;
+  box-shadow: none !important;
 }
 
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected]):hover .tab-background {
-  background: var(--en-glass-hover) !important;
+  background: var(--en-tab-hover-bg) !important;
+  border-color: var(--en-tab-hover-border) !important;
+  box-shadow: var(--en-glass-shine) !important;
 }
 
-/* aktiver Tab: gleicher Stil wie oben – Akzent-Rahmen */
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-background {
-  background: var(--en-active-bg) !important;
-  border-color: var(--en-active-border) !important;
-  box-shadow: 0 0 0 1px var(--en-active-border), var(--en-glass-shine) !important;
+  background: var(--en-active-gradient) !important;
+  border: 1px solid var(--en-active-border) !important;
+  box-shadow: var(--en-active-shadow) !important;
 }
 
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected]) .tab-label {
-  opacity: 0.75;
+  opacity: 0.52;
+}
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected]):hover .tab-label {
+  opacity: 0.94;
 }
 
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected]):not(:hover) .tab-close-button {
@@ -326,27 +643,25 @@ moz-button.searchmode-switcher:hover::part(button),
 
 
 /* ---------------------------------------------------------------------
-   6) SCHWEBENDER INHALTSBEREICH (Zen-Look)
-   Nur Abstand + feine Kontur, kein Clipping -> keine Ruckler.
-   Abgerundete Ecken der Webseite kosten Leistung; wer sie trotzdem
-   will, kann den Block ganz unten einkommentieren.
+   6) SCHWEBENDER INHALTSBEREICH + 1px GLAS-KONTUR (Vivaldi/Zen-Look)
    --------------------------------------------------------------------- */
+:root {
+  --tabpanel-background-color: transparent !important;
+  --chrome-content-separator-color: transparent !important;
+  --toolbox-bottom-border: none !important;
+}
+
 #tabbrowser-tabbox {
-  margin: 0 var(--en-gap) var(--en-gap) var(--en-gap) !important;
+  margin: 2px var(--en-gap) var(--en-gap) var(--en-gap) !important;
+  border-radius: var(--en-radius-big) !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 #sidebar-main:not([hidden]) ~ #tabbrowser-tabbox {
   margin-inline-start: 0 !important;
 }
 
-/* Abgerundete Ecken der Webseite (Zen/Edge/Vivaldi-Stil).
-   Direkt am Seiten-Element statt am ganzen Bereich -> deutlich günstiger.
-   Falls es wieder ruckelt: diesen Block auskommentieren. */
-/* Rahmen ums Fenster in Toolbar-Farbe -> Ecken wirken "ausgeschnitten"
-   statt dass dahinter etwas Dunkles durchscheint */
-:root {
-  --tabpanel-background-color: transparent !important;
-}
 #browser,
 #tabbrowser-tabbox,
 #tabbrowser-tabpanels,
@@ -356,64 +671,144 @@ moz-button.searchmode-switcher:hover::part(button),
   background: transparent !important;
   background-color: transparent !important;
 }
-#tabbrowser-tabbox {
-  border-radius: var(--en-radius-big) !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
 
-/* Trennlinie unter der Leiste + Novas eigene Schatten/Rahmen um den
-   Inhalt entfernen -> Leiste geht fließend in die runden Ecken über */
-:root {
-  --chrome-content-separator-color: transparent !important;
-  --toolbox-bottom-border: none !important;
-}
 #navigator-toolbox,
 #nav-bar,
-#TabsToolbar {
+#TabsToolbar,
+#PersonalToolbar {
   border-bottom: none !important;
   box-shadow: none !important;
 }
+
 #tabbrowser-tabbox,
 #tabbrowser-tabpanels,
 .browserSidebarContainer,
 .browserContainer,
-.browserStack,
 #appcontent {
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
 }
+
 .browserStack,
 .browserStack > browser {
   border-radius: var(--en-radius-big) !important;
 }
+
+/* Feine 1px-Kante um die abgerundete Webseite (wie #webpage-stack::after in Vivaldi) */
+.browserStack {
+  border: 1px solid color-mix(in srgb, var(--en-text) 13%, transparent) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
 .browserStack > browser {
-  clip-path: inset(0 round var(--en-radius-big)) !important;
+  clip-path: inset(0 round calc(var(--en-radius-big) - 1px)) !important;
+}
+
+
+/* ---------------------------------------------------------------------
+   7) SCHWEBENDE STRG+F-SUCHLEISTE (OBEN RECHTS, Vivaldi-Stil)
+   --------------------------------------------------------------------- */
+.browserContainer {
+  position: relative !important;
+}
+
+findbar[hidden] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+findbar:not([hidden]) {
+  position: absolute !important;
+  top: 12px !important;
+  right: 16px !important;
+  z-index: 20 !important;
+  width: auto !important;
+  max-width: min(520px, calc(100vw - 32px)) !important;
+  margin: 0 !important;
+  padding: 5px 8px !important;
+  background: var(--en-popup-bg) !important;
+  backdrop-filter: var(--en-popup-blur) !important;
+  border: 1px solid var(--en-popup-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--en-popup-shadow) !important;
+  color: var(--en-text) !important;
+  animation: en-popup-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+findbar .findbar-container {
+  gap: 4px !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+findbar .findbar-textbox {
+  appearance: none !important;
+  background-color: color-mix(in srgb, var(--en-text) 7%, transparent) !important;
+  border: 1px solid var(--en-glass-border) !important;
+  border-radius: 8px !important;
+  color: var(--en-text) !important;
+  padding: 4px 10px !important;
+  min-height: 28px !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease !important;
+}
+findbar .findbar-textbox:focus {
+  border-color: var(--en-open-border) !important;
+  box-shadow: 0 0 0 2px var(--en-accent-soft) !important;
+  outline: none !important;
+}
+findbar .findbar-textbox[status="notfound"] {
+  background-color: rgba(235, 87, 115, 0.18) !important;
+  border-color: rgba(235, 87, 115, 0.6) !important;
+}
+
+findbar .findbar-find-previous,
+findbar .findbar-find-next,
+findbar .findbar-closebutton,
+findbar checkbox {
+  border-radius: 7px !important;
+  color: var(--en-text) !important;
+  transition: background-color 130ms ease !important;
+}
+findbar .findbar-find-previous:hover,
+findbar .findbar-find-next:hover,
+findbar .findbar-closebutton:hover,
+findbar checkbox:hover {
+  background-color: var(--en-glass-hover) !important;
+}
+findbar .findbar-find-status,
+findbar .found-matches {
+  color: var(--en-text-muted) !important;
+  font-size: 11.5px !important;
+}
+
+@keyframes en-popup-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 
 /* ---------------------------------------------------------------------
    8) HELIUM-LAYOUT: alles in EINER Leiste
    Ein-/Ausschalten: about:config -> "userchrome.helium-layout" (Boolean)
-
-   Aufbau:  [Buttons + Adressleiste] [ Tabs ... ] [Icons] [_ □ X]
-   Die Navigationsleiste liegt über der ganzen Tab-Zeile, ist aber in der
-   Mitte "durchklickbar", sodass die Tabs darunter bedienbar bleiben.
-   Alle Icons NACH der Adressleiste wandern automatisch nach rechts.
    --------------------------------------------------------------------- */
 @media -moz-pref("userchrome.helium-layout") and (not -moz-pref("sidebar.verticalTabs")) {
 
   :root {
-    --en-left-buttons: 120px;   /* Platz für Zurück/Vor/Neu laden (+ ggf. Home) */
-    --en-urlbar-width: 420px;   /* Breite der Adressleiste                     */
-    --en-right-width:  190px;   /* Platz für Icons rechts (mehr Icons = mehr)  */
-    --en-winctrl-width: 138px;  /* Windows-Knöpfe _ □ X                        */
+    --en-left-buttons: 120px;
+    --en-urlbar-width: 420px;
+    --en-right-width:  190px;
+    --en-winctrl-width: 138px;
     --en-row-height: calc(var(--en-tab-height) + 8px);
   }
 
-  /* Tab-Zeile: links Platz für Adressleiste, vor den Fensterknöpfen
-     Platz für die Icons */
   :root:not([customizing]) #TabsToolbar {
     padding-inline-start: calc(var(--en-left-buttons) + var(--en-urlbar-width)) !important;
     box-sizing: border-box !important;
@@ -424,7 +819,6 @@ moz-button.searchmode-switcher:hover::part(button),
     margin-inline-start: var(--en-right-width) !important;
   }
 
-  /* Navigationsleiste über die Tab-Zeile legen, Mitte durchklickbar */
   :root:not([customizing]) #nav-bar {
     margin-top: calc(-1 * var(--en-row-height)) !important;
     height: var(--en-row-height) !important;
@@ -444,7 +838,6 @@ moz-button.searchmode-switcher:hover::part(button),
     pointer-events: none !important;
   }
 
-  /* Adressleiste feste Breite, alles danach wird nach rechts geschoben */
   :root:not([customizing]) #nav-bar #urlbar-container {
     flex: 0 0 var(--en-urlbar-width) !important;
     width: var(--en-urlbar-width) !important;
@@ -467,23 +860,19 @@ moz-button.searchmode-switcher:hover::part(button),
     --toolbarbutton-inner-padding: 5px !important;
   }
 
-  /* Dropdown: nicht übers ganze Fenster, sondern kompakt */
   #urlbar[open] {
     width: max(var(--en-urlbar-width), 640px) !important;
   }
 
-  /* Dropdown nicht über den Fensterrand hinaus: Firefox zieht die
-     aufgeklappte Leiste nach oben ("Breakout") -> wieder nach unten setzen */
   #urlbar[breakout][breakout-extend],
   #urlbar[open] {
     top: var(--en-dropdown-offset, 10px) !important;
   }
 
-  /* Tabs exakt so hoch wie die Adressleiste und gleich zentriert:
-     beide sitzen mittig in derselben Zeilenhöhe */
   :root:not([customizing]) #TabsToolbar #tabbrowser-tabs {
     padding-top: 0 !important;
     --tab-block-margin: 0px !important;
+    transform: translateY(var(--en-tabs-offset, 4px)) !important;
   }
   :root:not([customizing]) #TabsToolbar .tabbrowser-tab {
     height: var(--en-row-height) !important;
@@ -502,20 +891,11 @@ moz-button.searchmode-switcher:hover::part(button),
   :root:not([customizing]) #TabsToolbar #tabs-newtab-button {
     align-self: center !important;
   }
-
-  /* Feinjustierung: Tab-Zeile sitzt bei Nova ein paar px höher als die
-     Adressleiste -> ohne Layout-Änderung nach unten schieben */
-  :root:not([customizing]) #TabsToolbar #tabbrowser-tabs {
-    transform: translateY(var(--en-tabs-offset, 4px)) !important;
-  }
-
-  /* "+"-Button eigener Versatz (liegt sonst zu tief) */
   :root:not([customizing]) #TabsToolbar #tabs-newtab-button,
   :root:not([customizing]) #TabsToolbar #new-tab-button {
     transform: translateY(var(--en-plus-offset, 0px)) !important;
   }
 
-  /* "Alle Tabs auflisten" liegt sonst unter den Icons rechts */
   :root:not([customizing]) #TabsToolbar #alltabs-button,
   :root:not([customizing]) toolbarbutton.tabs-alltabs-button {
     display: none !important;
@@ -534,623 +914,25 @@ moz-button.searchmode-switcher:hover::part(button),
 
 
 /* ---------------------------------------------------------------------
-   9) FARBTHEMA "WINDRAD DÄMMERUNG" (ersetzt das .xpi-Theme)
-   Ein-/Ausschalten: about:config -> neuen Boolean
-   "userchrome.windrad-theme" anlegen und auf true setzen.
-   Der Verlauf liegt auf dem ganzen Fenster -> Leiste und Rahmen um die
-   Webseite sind ein durchgehendes Stück, keine Kanten, keine Linien.
+   9) FARBTHEMA "WINDRAD DÄMMERUNG" + ALLE PALETTEN (48 Themes)
+   Ein-/Ausschalten: about:config -> Boolean "userchrome.windrad-theme" = true
+   Palette wählen: genau EINEN Boolean "userchrome.palette.<name>" = true
+   (z. B. userchrome.palette.hanami für das Vivaldi-Kirschblüten-Theme).
    --------------------------------------------------------------------- */
 @media -moz-pref("userchrome.windrad-theme") {
 
   :root {
-    /* Palette – hier anpassen */
-    --wd-night:       #181c21;
-    --wd-blue:        #1c2026;
-    --wd-violet:      #20252c;
-    --wd-wine:        #242a32;
-    --wd-glow-top:    rgba(143, 184, 216, 0.04);
-    --wd-glow-bottom: rgba(200, 162, 200, 0.03);
-    --wd-accent:      #8fb8d8;
-    --wd-accent2:     #c8a2c8;
-    --wd-text:        #d8dee6;
-    --wd-panel:       #1f242b;
-
-    /* ALL COLORS – reference list only (not active CSS).
-    Copy a theme's values into the palette block above or into a
-    userchrome.palette.* switch. CSS comments cannot be nested.
-
-    Windrad – all color themes (47), sorted by accent hue (red → orange → yellow → green → teal → blue → violet → pink, neutrals last).
-       Every theme has the full variable set incl. --wd-accent2.
-
-    ===== Red / Crimson =====
-
-    Dusty Rose:
-    --wd-night:       #1c1618;
-    --wd-blue:        #221a1d;
-    --wd-violet:      #291f23;
-    --wd-wine:        #302329;
-    --wd-glow-top:    rgba(207, 154, 166, 0.04);
-    --wd-glow-bottom: rgba(201, 169, 138, 0.03);
-    --wd-accent:      #cf9aa6;
-    --wd-accent2:     #c9a98a;
-    --wd-text:        #e6dce0;
-    --wd-panel:       #1f181b;
-
-    Windrad (default):
-    --wd-night:       #0f2a3a;
-    --wd-blue:        #172b45;
-    --wd-violet:      #2a2a4d;
-    --wd-wine:        #4a2848;
-    --wd-glow-top:    rgba(255, 122, 149, 0.05);
-    --wd-glow-bottom: rgba(79, 227, 224, 0.05);
-    --wd-accent:      #ff7a95;
-    --wd-accent2:     #4fe3e0;
-    --wd-text:        #eee7f6;
-    --wd-panel:       #142636;
-
-    Crimson:
-    --wd-night:       #170e12;
-    --wd-blue:        #1e1016;
-    --wd-violet:      #26121a;
-    --wd-wine:        #2d131d;
-    --wd-glow-top:    rgba(255, 70, 100, 0.05);
-    --wd-glow-bottom: rgba(255, 120, 140, 0.04);
-    --wd-accent:      #ff5c7a;
-    --wd-accent2:     #ffa07a;
-    --wd-text:        #f6e9ec;
-    --wd-panel:       #1d1116;
-
-    Coral:
-    --wd-night:       #1a1315;
-    --wd-blue:        #22171a;
-    --wd-violet:      #2b1b1f;
-    --wd-wine:        #331f24;
-    --wd-glow-top:    rgba(255, 127, 110, 0.05);
-    --wd-glow-bottom: rgba(255, 170, 130, 0.04);
-    --wd-accent:      #ff7f6e;
-    --wd-accent2:     #f7c873;
-    --wd-text:        #f6e9e6;
-    --wd-panel:       #21171a;
-
-    Terracotta Night:
-    --wd-night:       #1b1514;
-    --wd-blue:        #211a18;
-    --wd-violet:      #281f1c;
-    --wd-wine:        #2f2420;
-    --wd-glow-top:    rgba(217, 143, 120, 0.04);
-    --wd-glow-bottom: rgba(143, 179, 166, 0.03);
-    --wd-accent:      #d98f78;
-    --wd-accent2:     #8fb3a6;
-    --wd-text:        #e6dad3;
-    --wd-panel:       #201917;
-
-    Sunset:
-    --wd-night:       #1a1424;
-    --wd-blue:        #24162b;
-    --wd-violet:      #311a2c;
-    --wd-wine:        #3a1d27;
-    --wd-glow-top:    rgba(255, 120, 90, 0.06);
-    --wd-glow-bottom: rgba(255, 180, 90, 0.05);
-    --wd-accent:      #ff8a65;
-    --wd-accent2:     #ffc27a;
-    --wd-text:        #f8ece8;
-    --wd-panel:       #221729;
-
-    ===== Orange / Amber =====
-
-    Magma:
-    --wd-night:       #140b0a;
-    --wd-blue:        #1c0f0c;
-    --wd-violet:      #261410;
-    --wd-wine:        #2f1812;
-    --wd-glow-top:    rgba(255, 90, 30, 0.06);
-    --wd-glow-bottom: rgba(255, 170, 40, 0.05);
-    --wd-accent:      #ff6a2b;
-    --wd-accent2:     #ffc233;
-    --wd-text:        #f7e8df;
-    --wd-panel:       #1b0f0c;
-
-    Rust:
-    --wd-night:       #1b1411;
-    --wd-blue:        #231a15;
-    --wd-violet:      #2c201a;
-    --wd-wine:        #35261e;
-    --wd-glow-top:    rgba(200, 110, 70, 0.05);
-    --wd-glow-bottom: rgba(170, 130, 90, 0.04);
-    --wd-accent:      #cf6f45;
-    --wd-accent2:     #d9b36c;
-    --wd-text:        #f2e7df;
-    --wd-panel:       #211813;
-
-    Peach:
-    --wd-night:       #1e1519;
-    --wd-blue:        #261b20;
-    --wd-violet:      #2f2027;
-    --wd-wine:        #38252d;
-    --wd-glow-top:    rgba(255, 190, 150, 0.05);
-    --wd-glow-bottom: rgba(255, 150, 170, 0.04);
-    --wd-accent:      #ffb38a;
-    --wd-accent2:     #ff8fa8;
-    --wd-text:        #f8ece8;
-    --wd-panel:       #241a1f;
-
-    Ember:
-    --wd-night:       #1c1512;
-    --wd-blue:        #251a16;
-    --wd-violet:      #2e1d18;
-    --wd-wine:        #351f1a;
-    --wd-glow-top:    rgba(255, 140, 60, 0.05);
-    --wd-glow-bottom: rgba(255, 90, 80, 0.04);
-    --wd-accent:      #ff9a5c;
-    --wd-accent2:     #ffd166;
-    --wd-text:        #f5ece6;
-    --wd-panel:       #241a16;
-
-    Paper:
-    --wd-night:       #f4efe6;
-    --wd-blue:        #f1ebe1;
-    --wd-violet:      #eee7dc;
-    --wd-wine:        #ebe4d7;
-    --wd-glow-top:    rgba(143, 85, 48, 0.04);
-    --wd-glow-bottom: rgba(63, 107, 85, 0.03);
-    --wd-accent:      #8f5530;
-    --wd-accent2:     #3f6b55;
-    --wd-text:        #3b3631;
-    --wd-panel:       #efe9df;
-
-    Mocha:
-    --wd-night:       #1a1613;
-    --wd-blue:        #211b17;
-    --wd-violet:      #29211b;
-    --wd-wine:        #2f251e;
-    --wd-glow-top:    rgba(210, 160, 110, 0.05);
-    --wd-glow-bottom: rgba(200, 140, 90, 0.04);
-    --wd-accent:      #d9a46c;
-    --wd-accent2:     #f0c98e;
-    --wd-text:        #f3ebe3;
-    --wd-panel:       #201a16;
-
-    Warm Dark:
-    --wd-night:       #1a1816;
-    --wd-blue:        #1f1d1b;
-    --wd-violet:      #24211e;
-    --wd-wine:        #292623;
-    --wd-glow-top:    rgba(215, 166, 95, 0.04);
-    --wd-glow-bottom: rgba(143, 179, 154, 0.03);
-    --wd-accent:      #d7a65f;
-    --wd-accent2:     #8fb39a;
-    --wd-text:        #e3dccf;
-    --wd-panel:       #211f1c;
-
-    ===== Yellow / Gold =====
-
-    Midnight & Gold:
-    --wd-night:       #0e0f17;
-    --wd-blue:        #13141f;
-    --wd-violet:      #181a28;
-    --wd-wine:        #1c1c2b;
-    --wd-glow-top:    rgba(255, 210, 120, 0.05);
-    --wd-glow-bottom: rgba(255, 190, 90, 0.03);
-    --wd-accent:      #f2c76e;
-    --wd-accent2:     #8e9cf0;
-    --wd-text:        #f1eee6;
-    --wd-panel:       #151622;
-
-    Citrus:
-    --wd-night:       #14160c;
-    --wd-blue:        #1a1d10;
-    --wd-violet:      #202413;
-    --wd-wine:        #262b16;
-    --wd-glow-top:    rgba(220, 240, 80, 0.05);
-    --wd-glow-bottom: rgba(255, 214, 70, 0.04);
-    --wd-accent:      #d8e84a;
-    --wd-accent2:     #ffb84a;
-    --wd-text:        #f0f2dc;
-    --wd-panel:       #1a1d10;
-
-    Olive Dusk:
-    --wd-night:       #171913;
-    --wd-blue:        #1c1f17;
-    --wd-violet:      #21251b;
-    --wd-wine:        #262b1f;
-    --wd-glow-top:    rgba(185, 196, 126, 0.04);
-    --wd-glow-bottom: rgba(216, 179, 131, 0.03);
-    --wd-accent:      #b9c47e;
-    --wd-accent2:     #d8b383;
-    --wd-text:        #e0e3d2;
-    --wd-panel:       #1c1e16;
-
-    ===== Lime / Olive =====
-
-    Matcha:
-    --wd-night:       #141814;
-    --wd-blue:        #191e19;
-    --wd-violet:      #1e241d;
-    --wd-wine:        #232820;
-    --wd-glow-top:    rgba(190, 220, 160, 0.04);
-    --wd-glow-bottom: rgba(230, 220, 170, 0.03);
-    --wd-accent:      #b7d68a;
-    --wd-accent2:     #e8dca0;
-    --wd-text:        #eef2e6;
-    --wd-panel:       #191e18;
-
-    ===== Green =====
-
-    Sage Light:
-    --wd-night:       #eef2ea;
-    --wd-blue:        #e9eee4;
-    --wd-violet:      #e3e9dd;
-    --wd-wine:        #dde4d6;
-    --wd-glow-top:    rgba(80, 130, 80, 0.04);
-    --wd-glow-bottom: rgba(150, 160, 70, 0.03);
-    --wd-accent:      #4f7d52;
-    --wd-accent2:     #9a7b3c;
-    --wd-text:        #2c3329;
-    --wd-panel:       #e6ebe0;
-
-    Forest:
-    --wd-night:       #0f1a14;
-    --wd-blue:        #132019;
-    --wd-violet:      #17271e;
-    --wd-wine:        #1c2c22;
-    --wd-glow-top:    rgba(120, 220, 140, 0.05);
-    --wd-glow-bottom: rgba(200, 230, 120, 0.04);
-    --wd-accent:      #8fd694;
-    --wd-accent2:     #d4e58a;
-    --wd-text:        #e9f3ea;
-    --wd-panel:       #13201a;
-
-    Sage Night:
-    --wd-night:       #141a17;
-    --wd-blue:        #18201c;
-    --wd-violet:      #1c2621;
-    --wd-wine:        #1f2c2a;
-    --wd-glow-top:    rgba(156, 202, 163, 0.04);
-    --wd-glow-bottom: rgba(212, 197, 143, 0.03);
-    --wd-accent:      #9ccaa3;
-    --wd-accent2:     #d4c58f;
-    --wd-text:        #dce5de;
-    --wd-panel:       #19211d;
-
-    Aurora:
-    --wd-night:       #0b1f2a;
-    --wd-blue:        #0f2a33;
-    --wd-violet:      #12303a;
-    --wd-wine:        #1a2f3f;
-    --wd-glow-top:    rgba(80, 230, 170, 0.05);
-    --wd-glow-bottom: rgba(120, 140, 255, 0.05);
-    --wd-accent:      #5fe0a8;
-    --wd-accent2:     #8b9cff;
-    --wd-text:        #e6f4ef;
-    --wd-panel:       #10262a;
-
-    Charcoal Mint:
-    --wd-night:       #151918;
-    --wd-blue:        #191e1d;
-    --wd-violet:      #1d2423;
-    --wd-wine:        #222a29;
-    --wd-glow-top:    rgba(143, 205, 181, 0.04);
-    --wd-glow-bottom: rgba(157, 180, 224, 0.03);
-    --wd-accent:      #8fcdb5;
-    --wd-accent2:     #9db4e0;
-    --wd-text:        #d9e4e0;
-    --wd-panel:       #1a1f1e;
-
-    Aurora Borealis:
-    --wd-night:       #0d1424;
-    --wd-blue:        #111d33;
-    --wd-violet:      #1b1f3f;
-    --wd-wine:        #261c3d;
-    --wd-glow-top:    rgba(90, 255, 200, 0.06);
-    --wd-glow-bottom: rgba(170, 110, 255, 0.05);
-    --wd-accent:      #7cf5c8;
-    --wd-accent2:     #b99aff;
-    --wd-text:        #e8f3f6;
-    --wd-panel:       #121a2e;
-
-    Emerald:
-    --wd-night:       #08150f;
-    --wd-blue:        #0b1c14;
-    --wd-violet:      #0e241a;
-    --wd-wine:        #122b1f;
-    --wd-glow-top:    rgba(40, 220, 130, 0.06);
-    --wd-glow-bottom: rgba(20, 170, 150, 0.04);
-    --wd-accent:      #34d399;
-    --wd-accent2:     #5fd0e8;
-    --wd-text:        #e3f5ec;
-    --wd-panel:       #0c1b14;
-
-    ===== Teal / Mint / Cyan =====
-
-    Mint:
-    --wd-night:       #0f1a1b;
-    --wd-blue:        #122223;
-    --wd-violet:      #162b2c;
-    --wd-wine:        #1a3234;
-    --wd-glow-top:    rgba(130, 255, 220, 0.05);
-    --wd-glow-bottom: rgba(100, 210, 255, 0.04);
-    --wd-accent:      #7eeed2;
-    --wd-accent2:     #8ed8ff;
-    --wd-text:        #e4f6f3;
-    --wd-panel:       #112021;
-
-    Ocean:
-    --wd-night:       #08161c;
-    --wd-blue:        #0a1e27;
-    --wd-violet:      #0c2433;
-    --wd-wine:        #10263d;
-    --wd-glow-top:    rgba(40, 220, 200, 0.06);
-    --wd-glow-bottom: rgba(70, 130, 255, 0.05);
-    --wd-accent:      #3ee0c8;
-    --wd-accent2:     #5a9bff;
-    --wd-text:        #e2f4f5;
-    --wd-panel:       #0d1e26;
-
-    Twilight Teal:
-    --wd-night:       #101b1f;
-    --wd-blue:        #132227;
-    --wd-violet:      #17292f;
-    --wd-wine:        #1b2f36;
-    --wd-glow-top:    rgba(124, 198, 196, 0.04);
-    --wd-glow-bottom: rgba(166, 184, 232, 0.03);
-    --wd-accent:      #7cc6c4;
-    --wd-accent2:     #a6b8e8;
-    --wd-text:        #d7e6e8;
-    --wd-panel:       #121f24;
-
-    Cyber:
-    --wd-night:       #0d0b1a;
-    --wd-blue:        #140f26;
-    --wd-violet:      #1c1033;
-    --wd-wine:        #24103a;
-    --wd-glow-top:    rgba(0, 240, 255, 0.06);
-    --wd-glow-bottom: rgba(255, 0, 170, 0.05);
-    --wd-accent:      #00e5ff;
-    --wd-accent2:     #ff4fd8;
-    --wd-text:        #eae6ff;
-    --wd-panel:       #140f24;
-
-    Nord:
-    --wd-night:       #1b212b;
-    --wd-blue:        #1f2632;
-    --wd-violet:      #232b38;
-    --wd-wine:        #262e3d;
-    --wd-glow-top:    rgba(136, 192, 208, 0.04);
-    --wd-glow-bottom: rgba(129, 161, 193, 0.04);
-    --wd-accent:      #88c0d0;
-    --wd-accent2:     #b48ead;
-    --wd-text:        #e5e9f0;
-    --wd-panel:       #222834;
-
-    Deep Sea:
-    --wd-night:       #0a1418;
-    --wd-blue:        #0c1b22;
-    --wd-violet:      #0e212b;
-    --wd-wine:        #112432;
-    --wd-glow-top:    rgba(60, 200, 255, 0.05);
-    --wd-glow-bottom: rgba(60, 200, 255, 0.03);
-    --wd-accent:      #4cc9f0;
-    --wd-accent2:     #7b8cff;
-    --wd-text:        #e4f2f7;
-    --wd-panel:       #0f1d24;
-
-    ===== Blue =====
-
-    Frost:
-    --wd-night:       #121a21;
-    --wd-blue:        #15212b;
-    --wd-violet:      #192936;
-    --wd-wine:        #1d2f3f;
-    --wd-glow-top:    rgba(170, 225, 255, 0.05);
-    --wd-glow-bottom: rgba(130, 190, 255, 0.04);
-    --wd-accent:      #9bdcff;
-    --wd-accent2:     #b7a8ff;
-    --wd-text:        #e6f3fa;
-    --wd-panel:       #131f28;
-
-    Steel Blue:
-    --wd-night:       #12181e;
-    --wd-blue:        #151d25;
-    --wd-violet:      #19232d;
-    --wd-wine:        #1d2a36;
-    --wd-glow-top:    rgba(134, 179, 214, 0.04);
-    --wd-glow-bottom: rgba(143, 207, 196, 0.03);
-    --wd-accent:      #86b3d6;
-    --wd-accent2:     #8fcfc4;
-    --wd-text:        #d6e1ea;
-    --wd-panel:       #141c24;
-
-    Soft Night:
-    --wd-night:       #181c21;
-    --wd-blue:        #1c2026;
-    --wd-violet:      #20252c;
-    --wd-wine:        #242a32;
-    --wd-glow-top:    rgba(143, 184, 216, 0.04);
-    --wd-glow-bottom: rgba(200, 162, 200, 0.03);
-    --wd-accent:      #8fb8d8;
-    --wd-accent2:     #c8a2c8;
-    --wd-text:        #d8dee6;
-    --wd-panel:       #1f242b;
-
-    Cloud:
-    --wd-night:       #eceff3;
-    --wd-blue:        #e7ebf0;
-    --wd-violet:      #e2e7ed;
-    --wd-wine:        #dce2ea;
-    --wd-glow-top:    rgba(74, 111, 165, 0.04);
-    --wd-glow-bottom: rgba(122, 95, 160, 0.03);
-    --wd-accent:      #3f649c;
-    --wd-accent2:     #6f5496;
-    --wd-text:        #2b3340;
-    --wd-panel:       #e5e9ef;
-
-    Snow:
-    --wd-night:       #f3f6fa;
-    --wd-blue:        #eef2f7;
-    --wd-violet:      #e8edf4;
-    --wd-wine:        #e2e8f0;
-    --wd-glow-top:    rgba(70, 120, 220, 0.04);
-    --wd-glow-bottom: rgba(120, 90, 220, 0.03);
-    --wd-accent:      #2f6fdc;
-    --wd-accent2:     #7a5ad6;
-    --wd-text:        #1f2937;
-    --wd-panel:       #eaeff6;
-
-    Moonstone:
-    --wd-night:       #191a1d;
-    --wd-blue:        #1d1f22;
-    --wd-violet:      #222427;
-    --wd-wine:        #27292d;
-    --wd-glow-top:    rgba(180, 190, 210, 0.03);
-    --wd-glow-bottom: rgba(210, 190, 170, 0.025);
-    --wd-accent:      #aab6d0;
-    --wd-accent2:     #d0b8a0;
-    --wd-text:        #dcdee2;
-    --wd-panel:       #1e2023;
-
-    Graphite:
-    --wd-night:       #141618;
-    --wd-blue:        #181b1e;
-    --wd-violet:      #1c1f23;
-    --wd-wine:        #202327;
-    --wd-glow-top:    rgba(255, 255, 255, 0.03);
-    --wd-glow-bottom: rgba(255, 255, 255, 0.02);
-    --wd-accent:      #7aa2ff;
-    --wd-accent2:     #c6a0ff;
-    --wd-text:        #eceef1;
-    --wd-panel:       #1a1d20;
-
-    Sapphire:
-    --wd-night:       #0b1224;
-    --wd-blue:        #0e1830;
-    --wd-violet:      #121f3d;
-    --wd-wine:        #17254a;
-    --wd-glow-top:    rgba(70, 120, 255, 0.06);
-    --wd-glow-bottom: rgba(110, 90, 255, 0.04);
-    --wd-accent:      #5b8cff;
-    --wd-accent2:     #9a8cff;
-    --wd-text:        #e6ecfa;
-    --wd-panel:       #0f172b;
-
-    Dusk Blue:
-    --wd-night:       #151a24;
-    --wd-blue:        #19202c;
-    --wd-violet:      #1e2634;
-    --wd-wine:        #262a3e;
-    --wd-glow-top:    rgba(138, 164, 232, 0.04);
-    --wd-glow-bottom: rgba(183, 154, 224, 0.035);
-    --wd-accent:      #8aa4e8;
-    --wd-accent2:     #b79ae0;
-    --wd-text:        #d9dfec;
-    --wd-panel:       #1a2029;
-
-    Slate Violet:
-    --wd-night:       #171820;
-    --wd-blue:        #1b1c26;
-    --wd-violet:      #20212d;
-    --wd-wine:        #252633;
-    --wd-glow-top:    rgba(169, 166, 230, 0.04);
-    --wd-glow-bottom: rgba(134, 182, 217, 0.03);
-    --wd-accent:      #a9a6e6;
-    --wd-accent2:     #86b6d9;
-    --wd-text:        #dcdde8;
-    --wd-panel:       #1b1c25;
-
-    ===== Violet / Purple =====
-
-    Lavender Night:
-    --wd-night:       #16142b;
-    --wd-blue:        #1e1a3a;
-    --wd-violet:      #2a2048;
-    --wd-wine:        #32213f;
-    --wd-glow-top:    rgba(170, 130, 255, 0.05);
-    --wd-glow-bottom: rgba(255, 140, 200, 0.04);
-    --wd-accent:      #b18cff;
-    --wd-accent2:     #ff9ccf;
-    --wd-text:        #eeeaf8;
-    --wd-panel:       #1c1932;
-
-    Lavender Mist:
-    --wd-night:       #191722;
-    --wd-blue:        #1d1b26;
-    --wd-violet:      #221f2d;
-    --wd-wine:        #262333;
-    --wd-glow-top:    rgba(184, 161, 232, 0.04);
-    --wd-glow-bottom: rgba(232, 168, 196, 0.03);
-    --wd-accent:      #b8a1e8;
-    --wd-accent2:     #e8a8c4;
-    --wd-text:        #e2ddef;
-    --wd-panel:       #211e2b;
-
-    Amethyst:
-    --wd-night:       #170f22;
-    --wd-blue:        #1e1330;
-    --wd-violet:      #271840;
-    --wd-wine:        #2e1a45;
-    --wd-glow-top:    rgba(190, 100, 255, 0.06);
-    --wd-glow-bottom: rgba(120, 100, 255, 0.05);
-    --wd-accent:      #c084fc;
-    --wd-accent2:     #f472b6;
-    --wd-text:        #f0e8fb;
-    --wd-panel:       #1b1229;
-
-    Mauve:
-    --wd-night:       #1a1620;
-    --wd-blue:        #1f1a26;
-    --wd-violet:      #251f2d;
-    --wd-wine:        #2b2334;
-    --wd-glow-top:    rgba(195, 162, 214, 0.04);
-    --wd-glow-bottom: rgba(224, 168, 184, 0.03);
-    --wd-accent:      #c3a2d6;
-    --wd-accent2:     #e0a8b8;
-    --wd-text:        #e3dbe8;
-    --wd-panel:       #1e1925;
-
-    ===== Pink / Magenta =====
-
-    Rose Quartz:
-    --wd-night:       #f8eff1;
-    --wd-blue:        #f5e9ec;
-    --wd-violet:      #f1e2e7;
-    --wd-wine:        #ecdbe1;
-    --wd-glow-top:    rgba(200, 80, 120, 0.04);
-    --wd-glow-bottom: rgba(160, 90, 160, 0.03);
-    --wd-accent:      #c2457a;
-    --wd-accent2:     #8a5aa8;
-    --wd-text:        #3a2a30;
-    --wd-panel:       #f3e6ea;
-
-    Cherry Blossom:
-    --wd-night:       #1d1622;
-    --wd-blue:        #251a2a;
-    --wd-violet:      #2e1d31;
-    --wd-wine:        #361f33;
-    --wd-glow-top:    rgba(255, 170, 200, 0.05);
-    --wd-glow-bottom: rgba(255, 170, 200, 0.04);
-    --wd-accent:      #ffa3c4;
-    --wd-accent2:     #a8e6cf;
-    --wd-text:        #f6edf2;
-    --wd-panel:       #22192a;
-
-    ===== Neutral =====
-
-    OLED:
-    --wd-night:       #000000;
-    --wd-blue:        #040405;
-    --wd-violet:      #08080a;
-    --wd-wine:        #0c0c0f;
-    --wd-glow-top:    rgba(255, 255, 255, 0.02);
-    --wd-glow-bottom: rgba(255, 255, 255, 0.015);
-    --wd-accent:      #c8c8d4;
-    --wd-accent2:     #8fa0b8;
-    --wd-text:        #ececf0;
-    --wd-panel:       #0b0b0d;
-
-    (Paper / Snow / Rose Quartz / Sage Light / Cloud = light themes: best used via a
-     switch like userchrome.palette.paper, which also adjusts glass and field colors for light.)
-    */
-
-    --en-popup-bg: color-mix(in srgb, var(--wd-panel) 88%, transparent) !important;
+    /* Standard-Palette (Hanami Dark) */
+    --wd-night:       #120d16;
+    --wd-blue:        #18131d;
+    --wd-violet:      #211927;
+    --wd-wine:        #321e2b;
+    --wd-glow-top:    rgba(242, 167, 190, 0.06);
+    --wd-glow-bottom: rgba(199, 146, 234, 0.04);
+    --wd-accent:      #f2a7be;
+    --wd-accent2:     #c792ea;
+    --wd-text:        #f4ecee;
+    --wd-panel:       #18131d;
 
     --wd-gradient:
       radial-gradient(ellipse 45% 60% at 95% 0%,   var(--wd-glow-top),    transparent 70%),
@@ -1158,7 +940,7 @@ moz-button.searchmode-switcher:hover::part(button),
       linear-gradient(90deg, var(--wd-night) 0%, var(--wd-blue) 45%,
                              var(--wd-violet) 80%, var(--wd-wine) 100%);
 
-    /* Nova/Firefox-Variablen auf die Palette umbiegen */
+    /* Firefox-Variablen an die aktive Palette koppeln */
     --color-accent-primary: var(--wd-accent) !important;
     --toolbox-background-image: none !important;
     --toolbar-bgcolor: transparent !important;
@@ -1168,7 +950,7 @@ moz-button.searchmode-switcher:hover::part(button),
     --toolbar-field-focus-color: var(--wd-text) !important;
     --arrowpanel-background: var(--wd-panel) !important;
     --arrowpanel-color: var(--wd-text) !important;
-    --arrowpanel-border-color: rgba(255, 255, 255, 0.12) !important;
+    --arrowpanel-border-color: color-mix(in srgb, var(--wd-accent) 22%, rgba(255, 255, 255, 0.12)) !important;
     --sidebar-background-color: transparent !important;
     --sidebar-text-color: var(--wd-text) !important;
     --chrome-content-separator-color: transparent !important;
@@ -1176,215 +958,355 @@ moz-button.searchmode-switcher:hover::part(button),
     --focus-outline-color: var(--wd-accent) !important;
   }
 
-  /* -------------------------------------------------------------------
-     9b) FARBKOMBINATIONEN PER SCHALTER
-     about:config -> neuen Boolean anlegen und auf true setzen.
-     Immer nur EINEN auf true lassen (sonst gewinnt der letzte in der Liste).
-     Alle auf false (oder nicht vorhanden) = Palette oben aus Abschnitt 9.
-     Änderungen wirken sofort, kein Neustart nötig.
-
-     userchrome.palette.polarlight     Polarlight
-     userchrome.palette.lavendel       Lavendel
-     userchrome.palette.glut           Glut
-     userchrome.palette.tiefsee        Tiefsee
-     userchrome.palette.kirschblueten  Kirschblüten
-     userchrome.palette.graphit        Graphit
-     userchrome.palette.aurora         Aurora (Nordlicht: Mint -> Violett)
-     userchrome.palette.sunset         Sonnenuntergang (Pflaume -> Koralle)
-     userchrome.palette.wald           Wald (tiefes Grün)
-     userchrome.palette.mokka          Mokka (warmes Braun)
-     userchrome.palette.nord           Nord (kühles Blaugrau)
-     userchrome.palette.gold           Mitternacht & Gold
-     userchrome.palette.cyber          Cyber (Neon Cyan & Magenta)
-     userchrome.palette.crimson        Crimson (dunkles Rot)
-     userchrome.palette.ozean          Ozean (Petrol -> Tiefblau)
-     userchrome.palette.matcha         Matcha (Salbei & Creme)
-     userchrome.palette.oled           OLED (echtes Schwarz)
-     userchrome.palette.warmdark       Warm Dark (augenschonend, warm)
-     userchrome.palette.softnight      Soft Night (augenschonend, kühl)
-     userchrome.palette.mist           Lavender Mist (augenschonend, Lavendel)
-     userchrome.palette.paper          Paper (hell, wie Papier)
-     userchrome.palette.snow           Snow (hell, kühles Weiß)
-     userchrome.palette.rosequartz     Rose Quartz (hell, zartes Rosa)
-     userchrome.palette.sagelight      Sage Light (hell, Salbei)
-     userchrome.palette.cloud          Cloud (hell, Wolkengrau)
-
-     Helle Palette selbst in den Palette-Block oben kopiert? Dann zusätzlich
-     Boolean "userchrome.light" = true setzen (siehe Abschnitt 37).
+  /* ---- 9b) ALLE PALETTEN PER ABOUT:CONFIG-SCHALTER --------------------
+     Verfügbare Pref-Namen (userchrome.palette.<name>):
+     hanami, dustyrose, windrad, crimson, coral, terracotta, sunset,
+     magma, rust, peach, glut / ember, mokka / mocha, warmdark, gold,
+     citrus, olivedusk, matcha, wald / forest, sagenight, polarlight,
+     charcoalmint, aurora / auroraborealis, emerald, mint, ozean / ocean,
+     twilightteal, cyber, nord, tiefsee / deepsea, frost, steelblue,
+     softnight, moonstone, graphit / graphite, sapphire, duskblue,
+     slateviolet, lavendel / lavendernight, mist, amethyst, mauve,
+     kirschblueten / cherryblossom, oled
+     Hell: paper, snow, rosequartz, sagelight, cloud
      ------------------------------------------------------------------- */
-  @media -moz-pref("userchrome.palette.polarlight") { /* Polarlight */
+
+  @media -moz-pref("userchrome.palette.hanami") { /* Hanami Dark (Vivaldi-Port) */
     :root {
-      --wd-night: #0b1f2a; --wd-blue: #0f2a33; --wd-violet: #12303a; --wd-wine: #1a2f3f;
-      --wd-glow-top: rgba(80, 230, 170, 0.05); --wd-glow-bottom: rgba(120, 140, 255, 0.05);
-      --wd-accent: #5fe0a8; --wd-text: #e6f4ef; --wd-panel: #10262a;
+      --wd-night: #120d16; --wd-blue: #18131d; --wd-violet: #211927; --wd-wine: #321e2b;
+      --wd-glow-top: rgba(242, 167, 190, 0.06); --wd-glow-bottom: rgba(199, 146, 234, 0.04);
+      --wd-accent: #f2a7be; --wd-accent2: #c792ea; --wd-text: #f4ecee; --wd-panel: #18131d;
     }
   }
-  @media -moz-pref("userchrome.palette.lavendel") { /* Lavendel */
+  @media -moz-pref("userchrome.palette.dustyrose") { /* Dusty Rose */
     :root {
-      --wd-night: #16142b; --wd-blue: #1e1a3a; --wd-violet: #2a2048; --wd-wine: #32213f;
-      --wd-glow-top: rgba(170, 130, 255, 0.05); --wd-glow-bottom: rgba(255, 140, 200, 0.04);
-      --wd-accent: #b18cff; --wd-text: #eeeaf8; --wd-panel: #1c1932;
+      --wd-night: #1c1618; --wd-blue: #221a1d; --wd-violet: #291f23; --wd-wine: #302329;
+      --wd-glow-top: rgba(207, 154, 166, 0.04); --wd-glow-bottom: rgba(201, 169, 138, 0.03);
+      --wd-accent: #cf9aa6; --wd-accent2: #c9a98a; --wd-text: #e6dce0; --wd-panel: #1f181b;
     }
   }
-  @media -moz-pref("userchrome.palette.glut") { /* Glut */
+  @media -moz-pref("userchrome.palette.windrad") { /* Windrad (Original) */
     :root {
-      --wd-night: #1c1512; --wd-blue: #251a16; --wd-violet: #2e1d18; --wd-wine: #351f1a;
-      --wd-glow-top: rgba(255, 140, 60, 0.05); --wd-glow-bottom: rgba(255, 90, 80, 0.04);
-      --wd-accent: #ff9a5c; --wd-text: #f5ece6; --wd-panel: #241a16;
+      --wd-night: #0f2a3a; --wd-blue: #172b45; --wd-violet: #2a2a4d; --wd-wine: #4a2848;
+      --wd-glow-top: rgba(255, 122, 149, 0.05); --wd-glow-bottom: rgba(79, 227, 224, 0.05);
+      --wd-accent: #ff7a95; --wd-accent2: #4fe3e0; --wd-text: #eee7f6; --wd-panel: #142636;
     }
   }
-  @media -moz-pref("userchrome.palette.tiefsee") { /* Tiefsee */
-    :root {
-      --wd-night: #0a1418; --wd-blue: #0c1b22; --wd-violet: #0e212b; --wd-wine: #112432;
-      --wd-glow-top: rgba(60, 200, 255, 0.05); --wd-glow-bottom: rgba(60, 200, 255, 0.03);
-      --wd-accent: #4cc9f0; --wd-text: #e4f2f7; --wd-panel: #0f1d24;
-    }
-  }
-  @media -moz-pref("userchrome.palette.kirschblueten") { /* Kirschblüten */
-    :root {
-      --wd-night: #1d1622; --wd-blue: #251a2a; --wd-violet: #2e1d31; --wd-wine: #361f33;
-      --wd-glow-top: rgba(255, 170, 200, 0.05); --wd-glow-bottom: rgba(255, 170, 200, 0.04);
-      --wd-accent: #ffa3c4; --wd-text: #f6edf2; --wd-panel: #22192a;
-    }
-  }
-  @media -moz-pref("userchrome.palette.graphit") { /* Graphit */
-    :root {
-      --wd-night: #141618; --wd-blue: #181b1e; --wd-violet: #1c1f23; --wd-wine: #202327;
-      --wd-glow-top: rgba(255, 255, 255, 0.03); --wd-glow-bottom: rgba(255, 255, 255, 0.02);
-      --wd-accent: #7aa2ff; --wd-text: #eceef1; --wd-panel: #1a1d20;
-    }
-  }
-  @media -moz-pref("userchrome.palette.aurora") { /* Aurora (Nordlicht: Mint -> Violett) */
-    :root {
-      --wd-night: #0d1424; --wd-blue: #111d33; --wd-violet: #1b1f3f; --wd-wine: #261c3d;
-      --wd-glow-top: rgba(90, 255, 200, 0.06); --wd-glow-bottom: rgba(170, 110, 255, 0.05);
-      --wd-accent: #7cf5c8; --wd-text: #e8f3f6; --wd-panel: #121a2e;
-    }
-  }
-  @media -moz-pref("userchrome.palette.sunset") { /* Sonnenuntergang (Pflaume -> Koralle) */
-    :root {
-      --wd-night: #1a1424; --wd-blue: #24162b; --wd-violet: #311a2c; --wd-wine: #3a1d27;
-      --wd-glow-top: rgba(255, 120, 90, 0.06); --wd-glow-bottom: rgba(255, 180, 90, 0.05);
-      --wd-accent: #ff8a65; --wd-text: #f8ece8; --wd-panel: #221729;
-    }
-  }
-  @media -moz-pref("userchrome.palette.wald") { /* Wald (tiefes Grün) */
-    :root {
-      --wd-night: #0f1a14; --wd-blue: #132019; --wd-violet: #17271e; --wd-wine: #1c2c22;
-      --wd-glow-top: rgba(120, 220, 140, 0.05); --wd-glow-bottom: rgba(200, 230, 120, 0.04);
-      --wd-accent: #8fd694; --wd-text: #e9f3ea; --wd-panel: #13201a;
-    }
-  }
-  @media -moz-pref("userchrome.palette.mokka") { /* Mokka (warmes Braun) */
-    :root {
-      --wd-night: #1a1613; --wd-blue: #211b17; --wd-violet: #29211b; --wd-wine: #2f251e;
-      --wd-glow-top: rgba(210, 160, 110, 0.05); --wd-glow-bottom: rgba(200, 140, 90, 0.04);
-      --wd-accent: #d9a46c; --wd-text: #f3ebe3; --wd-panel: #201a16;
-    }
-  }
-  @media -moz-pref("userchrome.palette.nord") { /* Nord (kühles Blaugrau) */
-    :root {
-      --wd-night: #1b212b; --wd-blue: #1f2632; --wd-violet: #232b38; --wd-wine: #262e3d;
-      --wd-glow-top: rgba(136, 192, 208, 0.04); --wd-glow-bottom: rgba(129, 161, 193, 0.04);
-      --wd-accent: #88c0d0; --wd-text: #e5e9f0; --wd-panel: #222834;
-    }
-  }
-  @media -moz-pref("userchrome.palette.gold") { /* Mitternacht & Gold */
-    :root {
-      --wd-night: #0e0f17; --wd-blue: #13141f; --wd-violet: #181a28; --wd-wine: #1c1c2b;
-      --wd-glow-top: rgba(255, 210, 120, 0.05); --wd-glow-bottom: rgba(255, 190, 90, 0.03);
-      --wd-accent: #f2c76e; --wd-text: #f1eee6; --wd-panel: #151622;
-    }
-  }
-  @media -moz-pref("userchrome.palette.cyber") { /* Cyber (Neon Cyan & Magenta) */
-    :root {
-      --wd-night: #0d0b1a; --wd-blue: #140f26; --wd-violet: #1c1033; --wd-wine: #24103a;
-      --wd-glow-top: rgba(0, 240, 255, 0.06); --wd-glow-bottom: rgba(255, 0, 170, 0.05);
-      --wd-accent: #00e5ff; --wd-text: #eae6ff; --wd-panel: #140f24;
-    }
-  }
-  @media -moz-pref("userchrome.palette.crimson") { /* Crimson (dunkles Rot) */
+  @media -moz-pref("userchrome.palette.crimson") { /* Crimson */
     :root {
       --wd-night: #170e12; --wd-blue: #1e1016; --wd-violet: #26121a; --wd-wine: #2d131d;
       --wd-glow-top: rgba(255, 70, 100, 0.05); --wd-glow-bottom: rgba(255, 120, 140, 0.04);
-      --wd-accent: #ff5c7a; --wd-text: #f6e9ec; --wd-panel: #1d1116;
+      --wd-accent: #ff5c7a; --wd-accent2: #ffa07a; --wd-text: #f6e9ec; --wd-panel: #1d1116;
     }
   }
-  @media -moz-pref("userchrome.palette.ozean") { /* Ozean (Petrol -> Tiefblau) */
+  @media -moz-pref("userchrome.palette.coral") { /* Coral */
     :root {
-      --wd-night: #08161c; --wd-blue: #0a1e27; --wd-violet: #0c2433; --wd-wine: #10263d;
-      --wd-glow-top: rgba(40, 220, 200, 0.06); --wd-glow-bottom: rgba(70, 130, 255, 0.05);
-      --wd-accent: #3ee0c8; --wd-text: #e2f4f5; --wd-panel: #0d1e26;
+      --wd-night: #1a1315; --wd-blue: #22171a; --wd-violet: #2b1b1f; --wd-wine: #331f24;
+      --wd-glow-top: rgba(255, 127, 110, 0.05); --wd-glow-bottom: rgba(255, 170, 130, 0.04);
+      --wd-accent: #ff7f6e; --wd-accent2: #f7c873; --wd-text: #f6e9e6; --wd-panel: #21171a;
     }
   }
-  @media -moz-pref("userchrome.palette.matcha") { /* Matcha (Salbei & Creme) */
+  @media -moz-pref("userchrome.palette.terracotta") { /* Terracotta Night */
     :root {
-      --wd-night: #141814; --wd-blue: #191e19; --wd-violet: #1e241d; --wd-wine: #232820;
-      --wd-glow-top: rgba(190, 220, 160, 0.04); --wd-glow-bottom: rgba(230, 220, 170, 0.03);
-      --wd-accent: #b7d68a; --wd-text: #eef2e6; --wd-panel: #191e18;
+      --wd-night: #1b1514; --wd-blue: #211a18; --wd-violet: #281f1c; --wd-wine: #2f2420;
+      --wd-glow-top: rgba(217, 143, 120, 0.04); --wd-glow-bottom: rgba(143, 179, 166, 0.03);
+      --wd-accent: #d98f78; --wd-accent2: #8fb3a6; --wd-text: #e6dad3; --wd-panel: #201917;
     }
   }
-  @media -moz-pref("userchrome.palette.oled") { /* OLED (echtes Schwarz) */
+  @media -moz-pref("userchrome.palette.sunset") { /* Sunset */
     :root {
-      --wd-night: #000000; --wd-blue: #040405; --wd-violet: #08080a; --wd-wine: #0c0c0f;
-      --wd-glow-top: rgba(255, 255, 255, 0.02); --wd-glow-bottom: rgba(255, 255, 255, 0.015);
-      --wd-accent: #c8c8d4; --wd-text: #ececf0; --wd-panel: #0b0b0d;
+      --wd-night: #1a1424; --wd-blue: #24162b; --wd-violet: #311a2c; --wd-wine: #3a1d27;
+      --wd-glow-top: rgba(255, 120, 90, 0.06); --wd-glow-bottom: rgba(255, 180, 90, 0.05);
+      --wd-accent: #ff8a65; --wd-accent2: #ffc27a; --wd-text: #f8ece8; --wd-panel: #221729;
     }
   }
-  @media -moz-pref("userchrome.palette.warmdark") { /* Warm Dark (augenschonend, warm) */
+  @media -moz-pref("userchrome.palette.magma") { /* Magma */
+    :root {
+      --wd-night: #140b0a; --wd-blue: #1c0f0c; --wd-violet: #261410; --wd-wine: #2f1812;
+      --wd-glow-top: rgba(255, 90, 30, 0.06); --wd-glow-bottom: rgba(255, 170, 40, 0.05);
+      --wd-accent: #ff6a2b; --wd-accent2: #ffc233; --wd-text: #f7e8df; --wd-panel: #1b0f0c;
+    }
+  }
+  @media -moz-pref("userchrome.palette.rust") { /* Rust */
+    :root {
+      --wd-night: #1b1411; --wd-blue: #231a15; --wd-violet: #2c201a; --wd-wine: #35261e;
+      --wd-glow-top: rgba(200, 110, 70, 0.05); --wd-glow-bottom: rgba(170, 130, 90, 0.04);
+      --wd-accent: #cf6f45; --wd-accent2: #d9b36c; --wd-text: #f2e7df; --wd-panel: #211813;
+    }
+  }
+  @media -moz-pref("userchrome.palette.peach") { /* Peach */
+    :root {
+      --wd-night: #1e1519; --wd-blue: #261b20; --wd-violet: #2f2027; --wd-wine: #38252d;
+      --wd-glow-top: rgba(255, 190, 150, 0.05); --wd-glow-bottom: rgba(255, 150, 170, 0.04);
+      --wd-accent: #ffb38a; --wd-accent2: #ff8fa8; --wd-text: #f8ece8; --wd-panel: #241a1f;
+    }
+  }
+  @media -moz-pref("userchrome.palette.glut"), -moz-pref("userchrome.palette.ember") { /* Glut / Ember */
+    :root {
+      --wd-night: #1c1512; --wd-blue: #251a16; --wd-violet: #2e1d18; --wd-wine: #351f1a;
+      --wd-glow-top: rgba(255, 140, 60, 0.05); --wd-glow-bottom: rgba(255, 90, 80, 0.04);
+      --wd-accent: #ff9a5c; --wd-accent2: #ffd166; --wd-text: #f5ece6; --wd-panel: #241a16;
+    }
+  }
+  @media -moz-pref("userchrome.palette.mokka"), -moz-pref("userchrome.palette.mocha") { /* Mokka / Mocha */
+    :root {
+      --wd-night: #1a1613; --wd-blue: #211b17; --wd-violet: #29211b; --wd-wine: #2f251e;
+      --wd-glow-top: rgba(210, 160, 110, 0.05); --wd-glow-bottom: rgba(200, 140, 90, 0.04);
+      --wd-accent: #d9a46c; --wd-accent2: #f0c98e; --wd-text: #f3ebe3; --wd-panel: #201a16;
+    }
+  }
+  @media -moz-pref("userchrome.palette.warmdark") { /* Warm Dark */
     :root {
       --wd-night: #1a1816; --wd-blue: #1f1d1b; --wd-violet: #24211e; --wd-wine: #292623;
       --wd-glow-top: rgba(215, 166, 95, 0.04); --wd-glow-bottom: rgba(143, 179, 154, 0.03);
-      --wd-accent: #d7a65f; --wd-text: #e3dccf; --wd-panel: #211f1c;
+      --wd-accent: #d7a65f; --wd-accent2: #8fb39a; --wd-text: #e3dccf; --wd-panel: #211f1c;
     }
   }
-  @media -moz-pref("userchrome.palette.softnight") { /* Soft Night (augenschonend, kühl) */
+  @media -moz-pref("userchrome.palette.gold") { /* Midnight & Gold */
+    :root {
+      --wd-night: #0e0f17; --wd-blue: #13141f; --wd-violet: #181a28; --wd-wine: #1c1c2b;
+      --wd-glow-top: rgba(255, 210, 120, 0.05); --wd-glow-bottom: rgba(255, 190, 90, 0.03);
+      --wd-accent: #f2c76e; --wd-accent2: #8e9cf0; --wd-text: #f1eee6; --wd-panel: #151622;
+    }
+  }
+  @media -moz-pref("userchrome.palette.citrus") { /* Citrus */
+    :root {
+      --wd-night: #14160c; --wd-blue: #1a1d10; --wd-violet: #202413; --wd-wine: #262b16;
+      --wd-glow-top: rgba(220, 240, 80, 0.05); --wd-glow-bottom: rgba(255, 214, 70, 0.04);
+      --wd-accent: #d8e84a; --wd-accent2: #ffb84a; --wd-text: #f0f2dc; --wd-panel: #1a1d10;
+    }
+  }
+  @media -moz-pref("userchrome.palette.olivedusk") { /* Olive Dusk */
+    :root {
+      --wd-night: #171913; --wd-blue: #1c1f17; --wd-violet: #21251b; --wd-wine: #262b1f;
+      --wd-glow-top: rgba(185, 196, 126, 0.04); --wd-glow-bottom: rgba(216, 179, 131, 0.03);
+      --wd-accent: #b9c47e; --wd-accent2: #d8b383; --wd-text: #e0e3d2; --wd-panel: #1c1e16;
+    }
+  }
+  @media -moz-pref("userchrome.palette.matcha") { /* Matcha */
+    :root {
+      --wd-night: #141814; --wd-blue: #191e19; --wd-violet: #1e241d; --wd-wine: #232820;
+      --wd-glow-top: rgba(190, 220, 160, 0.04); --wd-glow-bottom: rgba(230, 220, 170, 0.03);
+      --wd-accent: #b7d68a; --wd-accent2: #e8dca0; --wd-text: #eef2e6; --wd-panel: #191e18;
+    }
+  }
+  @media -moz-pref("userchrome.palette.wald"), -moz-pref("userchrome.palette.forest") { /* Wald / Forest */
+    :root {
+      --wd-night: #0f1a14; --wd-blue: #132019; --wd-violet: #17271e; --wd-wine: #1c2c22;
+      --wd-glow-top: rgba(120, 220, 140, 0.05); --wd-glow-bottom: rgba(200, 230, 120, 0.04);
+      --wd-accent: #8fd694; --wd-accent2: #d4e58a; --wd-text: #e9f3ea; --wd-panel: #13201a;
+    }
+  }
+  @media -moz-pref("userchrome.palette.sagenight") { /* Sage Night */
+    :root {
+      --wd-night: #141a17; --wd-blue: #18201c; --wd-violet: #1c2621; --wd-wine: #1f2c2a;
+      --wd-glow-top: rgba(156, 202, 163, 0.04); --wd-glow-bottom: rgba(212, 197, 143, 0.03);
+      --wd-accent: #9ccaa3; --wd-accent2: #d4c58f; --wd-text: #dce5de; --wd-panel: #19211d;
+    }
+  }
+  @media -moz-pref("userchrome.palette.polarlight") { /* Polarlight / Aurora */
+    :root {
+      --wd-night: #0b1f2a; --wd-blue: #0f2a33; --wd-violet: #12303a; --wd-wine: #1a2f3f;
+      --wd-glow-top: rgba(80, 230, 170, 0.05); --wd-glow-bottom: rgba(120, 140, 255, 0.05);
+      --wd-accent: #5fe0a8; --wd-accent2: #8b9cff; --wd-text: #e6f4ef; --wd-panel: #10262a;
+    }
+  }
+  @media -moz-pref("userchrome.palette.charcoalmint") { /* Charcoal Mint */
+    :root {
+      --wd-night: #151918; --wd-blue: #191e1d; --wd-violet: #1d2423; --wd-wine: #222a29;
+      --wd-glow-top: rgba(143, 205, 181, 0.04); --wd-glow-bottom: rgba(157, 180, 224, 0.03);
+      --wd-accent: #8fcdb5; --wd-accent2: #9db4e0; --wd-text: #d9e4e0; --wd-panel: #1a1f1e;
+    }
+  }
+  @media -moz-pref("userchrome.palette.aurora"), -moz-pref("userchrome.palette.auroraborealis") { /* Aurora Borealis */
+    :root {
+      --wd-night: #0d1424; --wd-blue: #111d33; --wd-violet: #1b1f3f; --wd-wine: #261c3d;
+      --wd-glow-top: rgba(90, 255, 200, 0.06); --wd-glow-bottom: rgba(170, 110, 255, 0.05);
+      --wd-accent: #7cf5c8; --wd-accent2: #b99aff; --wd-text: #e8f3f6; --wd-panel: #121a2e;
+    }
+  }
+  @media -moz-pref("userchrome.palette.emerald") { /* Emerald */
+    :root {
+      --wd-night: #08150f; --wd-blue: #0b1c14; --wd-violet: #0e241a; --wd-wine: #122b1f;
+      --wd-glow-top: rgba(40, 220, 130, 0.06); --wd-glow-bottom: rgba(20, 170, 150, 0.04);
+      --wd-accent: #34d399; --wd-accent2: #5fd0e8; --wd-text: #e3f5ec; --wd-panel: #0c1b14;
+    }
+  }
+  @media -moz-pref("userchrome.palette.mint") { /* Mint */
+    :root {
+      --wd-night: #0f1a1b; --wd-blue: #122223; --wd-violet: #162b2c; --wd-wine: #1a3234;
+      --wd-glow-top: rgba(130, 255, 220, 0.05); --wd-glow-bottom: rgba(100, 210, 255, 0.04);
+      --wd-accent: #7eeed2; --wd-accent2: #8ed8ff; --wd-text: #e4f6f3; --wd-panel: #112021;
+    }
+  }
+  @media -moz-pref("userchrome.palette.ozean"), -moz-pref("userchrome.palette.ocean") { /* Ozean / Ocean */
+    :root {
+      --wd-night: #08161c; --wd-blue: #0a1e27; --wd-violet: #0c2433; --wd-wine: #10263d;
+      --wd-glow-top: rgba(40, 220, 200, 0.06); --wd-glow-bottom: rgba(70, 130, 255, 0.05);
+      --wd-accent: #3ee0c8; --wd-accent2: #5a9bff; --wd-text: #e2f4f5; --wd-panel: #0d1e26;
+    }
+  }
+  @media -moz-pref("userchrome.palette.twilightteal") { /* Twilight Teal */
+    :root {
+      --wd-night: #101b1f; --wd-blue: #132227; --wd-violet: #17292f; --wd-wine: #1b2f36;
+      --wd-glow-top: rgba(124, 198, 196, 0.04); --wd-glow-bottom: rgba(166, 184, 232, 0.03);
+      --wd-accent: #7cc6c4; --wd-accent2: #a6b8e8; --wd-text: #d7e6e8; --wd-panel: #121f24;
+    }
+  }
+  @media -moz-pref("userchrome.palette.cyber") { /* Cyber */
+    :root {
+      --wd-night: #0d0b1a; --wd-blue: #140f26; --wd-violet: #1c1033; --wd-wine: #24103a;
+      --wd-glow-top: rgba(0, 240, 255, 0.06); --wd-glow-bottom: rgba(255, 0, 170, 0.05);
+      --wd-accent: #00e5ff; --wd-accent2: #ff4fd8; --wd-text: #eae6ff; --wd-panel: #140f24;
+    }
+  }
+  @media -moz-pref("userchrome.palette.nord") { /* Nord */
+    :root {
+      --wd-night: #1b212b; --wd-blue: #1f2632; --wd-violet: #232b38; --wd-wine: #262e3d;
+      --wd-glow-top: rgba(136, 192, 208, 0.04); --wd-glow-bottom: rgba(129, 161, 193, 0.04);
+      --wd-accent: #88c0d0; --wd-accent2: #b48ead; --wd-text: #e5e9f0; --wd-panel: #222834;
+    }
+  }
+  @media -moz-pref("userchrome.palette.tiefsee"), -moz-pref("userchrome.palette.deepsea") { /* Tiefsee / Deep Sea */
+    :root {
+      --wd-night: #0a1418; --wd-blue: #0c1b22; --wd-violet: #0e212b; --wd-wine: #112432;
+      --wd-glow-top: rgba(60, 200, 255, 0.05); --wd-glow-bottom: rgba(60, 200, 255, 0.03);
+      --wd-accent: #4cc9f0; --wd-accent2: #7b8cff; --wd-text: #e4f2f7; --wd-panel: #0f1d24;
+    }
+  }
+  @media -moz-pref("userchrome.palette.frost") { /* Frost */
+    :root {
+      --wd-night: #121a21; --wd-blue: #15212b; --wd-violet: #192936; --wd-wine: #1d2f3f;
+      --wd-glow-top: rgba(170, 225, 255, 0.05); --wd-glow-bottom: rgba(130, 190, 255, 0.04);
+      --wd-accent: #9bdcff; --wd-accent2: #b7a8ff; --wd-text: #e6f3fa; --wd-panel: #131f28;
+    }
+  }
+  @media -moz-pref("userchrome.palette.steelblue") { /* Steel Blue */
+    :root {
+      --wd-night: #12181e; --wd-blue: #151d25; --wd-violet: #19232d; --wd-wine: #1d2a36;
+      --wd-glow-top: rgba(134, 179, 214, 0.04); --wd-glow-bottom: rgba(143, 207, 196, 0.03);
+      --wd-accent: #86b3d6; --wd-accent2: #8fcfc4; --wd-text: #d6e1ea; --wd-panel: #141c24;
+    }
+  }
+  @media -moz-pref("userchrome.palette.softnight") { /* Soft Night */
     :root {
       --wd-night: #181c21; --wd-blue: #1c2026; --wd-violet: #20252c; --wd-wine: #242a32;
       --wd-glow-top: rgba(143, 184, 216, 0.04); --wd-glow-bottom: rgba(200, 162, 200, 0.03);
-      --wd-accent: #8fb8d8; --wd-text: #d8dee6; --wd-panel: #1f242b;
+      --wd-accent: #8fb8d8; --wd-accent2: #c8a2c8; --wd-text: #d8dee6; --wd-panel: #1f242b;
     }
   }
-  @media -moz-pref("userchrome.palette.mist") { /* Lavender Mist (augenschonend, Lavendel) */
+  @media -moz-pref("userchrome.palette.moonstone") { /* Moonstone */
+    :root {
+      --wd-night: #191a1d; --wd-blue: #1d1f22; --wd-violet: #222427; --wd-wine: #27292d;
+      --wd-glow-top: rgba(180, 190, 210, 0.03); --wd-glow-bottom: rgba(210, 190, 170, 0.025);
+      --wd-accent: #aab6d0; --wd-accent2: #d0b8a0; --wd-text: #dcdee2; --wd-panel: #1e2023;
+    }
+  }
+  @media -moz-pref("userchrome.palette.graphit"), -moz-pref("userchrome.palette.graphite") { /* Graphit / Graphite */
+    :root {
+      --wd-night: #141618; --wd-blue: #181b1e; --wd-violet: #1c1f23; --wd-wine: #202327;
+      --wd-glow-top: rgba(255, 255, 255, 0.03); --wd-glow-bottom: rgba(255, 255, 255, 0.02);
+      --wd-accent: #7aa2ff; --wd-accent2: #c6a0ff; --wd-text: #eceef1; --wd-panel: #1a1d20;
+    }
+  }
+  @media -moz-pref("userchrome.palette.sapphire") { /* Sapphire */
+    :root {
+      --wd-night: #0b1224; --wd-blue: #0e1830; --wd-violet: #121f3d; --wd-wine: #17254a;
+      --wd-glow-top: rgba(70, 120, 255, 0.06); --wd-glow-bottom: rgba(110, 90, 255, 0.04);
+      --wd-accent: #5b8cff; --wd-accent2: #9a8cff; --wd-text: #e6ecfa; --wd-panel: #0f172b;
+    }
+  }
+  @media -moz-pref("userchrome.palette.duskblue") { /* Dusk Blue */
+    :root {
+      --wd-night: #151a24; --wd-blue: #19202c; --wd-violet: #1e2634; --wd-wine: #262a3e;
+      --wd-glow-top: rgba(138, 164, 232, 0.04); --wd-glow-bottom: rgba(183, 154, 224, 0.035);
+      --wd-accent: #8aa4e8; --wd-accent2: #b79ae0; --wd-text: #d9dfec; --wd-panel: #1a2029;
+    }
+  }
+  @media -moz-pref("userchrome.palette.slateviolet") { /* Slate Violet */
+    :root {
+      --wd-night: #171820; --wd-blue: #1b1c26; --wd-violet: #20212d; --wd-wine: #252633;
+      --wd-glow-top: rgba(169, 166, 230, 0.04); --wd-glow-bottom: rgba(134, 182, 217, 0.03);
+      --wd-accent: #a9a6e6; --wd-accent2: #86b6d9; --wd-text: #dcdde8; --wd-panel: #1b1c25;
+    }
+  }
+  @media -moz-pref("userchrome.palette.lavendel"), -moz-pref("userchrome.palette.lavendernight") { /* Lavendel / Lavender Night */
+    :root {
+      --wd-night: #16142b; --wd-blue: #1e1a3a; --wd-violet: #2a2048; --wd-wine: #32213f;
+      --wd-glow-top: rgba(170, 130, 255, 0.05); --wd-glow-bottom: rgba(255, 140, 200, 0.04);
+      --wd-accent: #b18cff; --wd-accent2: #ff9ccf; --wd-text: #eeeaf8; --wd-panel: #1c1932;
+    }
+  }
+  @media -moz-pref("userchrome.palette.mist") { /* Lavender Mist */
     :root {
       --wd-night: #191722; --wd-blue: #1d1b26; --wd-violet: #221f2d; --wd-wine: #262333;
       --wd-glow-top: rgba(184, 161, 232, 0.04); --wd-glow-bottom: rgba(232, 168, 196, 0.03);
-      --wd-accent: #b8a1e8; --wd-text: #e2ddef; --wd-panel: #211e2b;
+      --wd-accent: #b8a1e8; --wd-accent2: #e8a8c4; --wd-text: #e2ddef; --wd-panel: #211e2b;
     }
   }
-  @media -moz-pref("userchrome.palette.paper") { /* Paper (hell, wie Papier) */
+  @media -moz-pref("userchrome.palette.amethyst") { /* Amethyst */
+    :root {
+      --wd-night: #170f22; --wd-blue: #1e1330; --wd-violet: #271840; --wd-wine: #2e1a45;
+      --wd-glow-top: rgba(190, 100, 255, 0.06); --wd-glow-bottom: rgba(120, 100, 255, 0.05);
+      --wd-accent: #c084fc; --wd-accent2: #f472b6; --wd-text: #f0e8fb; --wd-panel: #1b1229;
+    }
+  }
+  @media -moz-pref("userchrome.palette.mauve") { /* Mauve */
+    :root {
+      --wd-night: #1a1620; --wd-blue: #1f1a26; --wd-violet: #251f2d; --wd-wine: #2b2334;
+      --wd-glow-top: rgba(195, 162, 214, 0.04); --wd-glow-bottom: rgba(224, 168, 184, 0.03);
+      --wd-accent: #c3a2d6; --wd-accent2: #e0a8b8; --wd-text: #e3dbe8; --wd-panel: #1e1925;
+    }
+  }
+  @media -moz-pref("userchrome.palette.kirschblueten"), -moz-pref("userchrome.palette.cherryblossom") { /* Kirschblüten / Cherry Blossom */
+    :root {
+      --wd-night: #1d1622; --wd-blue: #251a2a; --wd-violet: #2e1d31; --wd-wine: #361f33;
+      --wd-glow-top: rgba(255, 170, 200, 0.05); --wd-glow-bottom: rgba(255, 170, 200, 0.04);
+      --wd-accent: #ffa3c4; --wd-accent2: #a8e6cf; --wd-text: #f6edf2; --wd-panel: #22192a;
+    }
+  }
+  @media -moz-pref("userchrome.palette.oled") { /* OLED */
+    :root {
+      --wd-night: #000000; --wd-blue: #040405; --wd-violet: #08080a; --wd-wine: #0c0c0f;
+      --wd-glow-top: rgba(255, 255, 255, 0.02); --wd-glow-bottom: rgba(255, 255, 255, 0.015);
+      --wd-accent: #c8c8d4; --wd-accent2: #8fa0b8; --wd-text: #ececf0; --wd-panel: #0b0b0d;
+    }
+  }
+
+  /* Helle Paletten (Hell-Modus wird unten in Abschnitt 26 automatisch aktiv) */
+  @media -moz-pref("userchrome.palette.paper") { /* Paper */
     :root {
       --wd-night: #f4efe6; --wd-blue: #f1ebe1; --wd-violet: #eee7dc; --wd-wine: #ebe4d7;
       --wd-glow-top: rgba(143, 85, 48, 0.04); --wd-glow-bottom: rgba(63, 107, 85, 0.03);
-      --wd-accent: #8f5530; --wd-text: #3b3631; --wd-panel: #efe9df;
+      --wd-accent: #8f5530; --wd-accent2: #3f6b55; --wd-text: #3b3631; --wd-panel: #efe9df;
     }
   }
-  @media -moz-pref("userchrome.palette.snow") { /* Snow (hell, kühles Weiß) */
+  @media -moz-pref("userchrome.palette.snow") { /* Snow */
     :root {
       --wd-night: #f3f6fa; --wd-blue: #eef2f7; --wd-violet: #e8edf4; --wd-wine: #e2e8f0;
       --wd-glow-top: rgba(70, 120, 220, 0.04); --wd-glow-bottom: rgba(120, 90, 220, 0.03);
-      --wd-accent: #2f6fdc; --wd-text: #1f2937; --wd-panel: #eaeff6;
+      --wd-accent: #2f6fdc; --wd-accent2: #7a5ad6; --wd-text: #1f2937; --wd-panel: #eaeff6;
     }
   }
-  @media -moz-pref("userchrome.palette.rosequartz") { /* Rose Quartz (hell, zartes Rosa) */
+  @media -moz-pref("userchrome.palette.rosequartz") { /* Rose Quartz */
     :root {
       --wd-night: #f8eff1; --wd-blue: #f5e9ec; --wd-violet: #f1e2e7; --wd-wine: #ecdbe1;
       --wd-glow-top: rgba(200, 80, 120, 0.04); --wd-glow-bottom: rgba(160, 90, 160, 0.03);
-      --wd-accent: #c2457a; --wd-text: #3a2a30; --wd-panel: #f3e6ea;
+      --wd-accent: #c2457a; --wd-accent2: #8a5aa8; --wd-text: #3a2a30; --wd-panel: #f3e6ea;
     }
   }
-  @media -moz-pref("userchrome.palette.sagelight") { /* Sage Light (hell, Salbei) */
+  @media -moz-pref("userchrome.palette.sagelight") { /* Sage Light */
     :root {
       --wd-night: #eef2ea; --wd-blue: #e9eee4; --wd-violet: #e3e9dd; --wd-wine: #dde4d6;
       --wd-glow-top: rgba(80, 130, 80, 0.04); --wd-glow-bottom: rgba(150, 160, 70, 0.03);
-      --wd-accent: #4f7d52; --wd-text: #2c3329; --wd-panel: #e6ebe0;
+      --wd-accent: #4f7d52; --wd-accent2: #9a7b3c; --wd-text: #2c3329; --wd-panel: #e6ebe0;
     }
   }
-  @media -moz-pref("userchrome.palette.cloud") { /* Cloud (hell, Wolkengrau) */
+  @media -moz-pref("userchrome.palette.cloud") { /* Cloud */
     :root {
       --wd-night: #eceff3; --wd-blue: #e7ebf0; --wd-violet: #e2e7ed; --wd-wine: #dce2ea;
       --wd-glow-top: rgba(74, 111, 165, 0.04); --wd-glow-bottom: rgba(122, 95, 160, 0.03);
-      --wd-accent: #3f649c; --wd-text: #2b3340; --wd-panel: #e5e9ef;
+      --wd-accent: #3f649c; --wd-accent2: #6f5496; --wd-text: #2b3340; --wd-panel: #e5e9ef;
     }
   }
 
@@ -1398,7 +1320,6 @@ moz-button.searchmode-switcher:hover::part(button),
     background-size: 100% 100% !important;
   }
 
-  /* alle Ebenen darüber durchsichtig -> keine Kanten/Linien */
   #navigator-toolbox,
   #titlebar,
   #TabsToolbar,
@@ -1418,7 +1339,6 @@ moz-button.searchmode-switcher:hover::part(button),
     display: none !important;
   }
 
-  /* inaktives Fenster: nur leicht abdunkeln statt grau */
   :root:-moz-window-inactive #navigator-toolbox {
     opacity: 0.92;
   }
@@ -1427,13 +1347,11 @@ moz-button.searchmode-switcher:hover::part(button),
 
 /* ---------------------------------------------------------------------
    10) LADEBALKEN IN DER ADRESSLEISTE (Helium-Stil)
-   Leuchtender Balken unten in der Adressleiste, solange der aktive Tab
-   lädt. Nur transform/opacity animiert -> läuft auf der Grafikkarte.
    --------------------------------------------------------------------- */
 :root {
-  --en-load-color:  var(--en-accent);   /* Farbe des Balkens            */
-  --en-load-height: 2px;                /* Dicke                        */
-  --en-load-speed:  1.1s;               /* Dauer eines Durchlaufs        */
+  --en-load-color:  var(--en-accent);
+  --en-load-height: 2px;
+  --en-load-speed:  1.1s;
 }
 
 #urlbar-background,
@@ -1462,15 +1380,12 @@ moz-button.searchmode-switcher:hover::part(button),
   transition: opacity 0.25s ease;
 }
 
-/* aktiver Tab lädt -> Balken läuft
-   (Abschalten über userchrome.no-loadbar, siehe Abschnitt 11) */
 :root:has(#tabbrowser-tabs .tabbrowser-tab[selected][busy]) #urlbar-background::after,
 :root:has(#tabbrowser-tabs .tabbrowser-tab[selected][busy]) .urlbar-background::after {
   opacity: 1;
   animation: en-loadbar var(--en-load-speed) ease-in-out infinite;
 }
 
-/* nicht beim geöffneten Dropdown */
 #urlbar[open] #urlbar-background::after,
 #urlbar[open] .urlbar-background::after {
   display: none;
@@ -1493,17 +1408,15 @@ moz-button.searchmode-switcher:hover::part(button),
 
 /* ---------------------------------------------------------------------
    11) LEISTUNGSMODUS
-   about:config -> Boolean "userchrome.performance" = true
-   Schaltet die drei teuersten Effekte ab (Rest bleibt gleich):
-   - abgerundete Ecken der Webseite (clip-path auf dem Seiteninhalt)
-   - Blur hinter dem Adressleisten-Dropdown
-   - Ladebalken (nutzt :has(), wird bei jeder Tab-Änderung geprüft)
-   Einzeln testen: jeweils nur den passenden Boolean anlegen:
-   "userchrome.no-rounded", "userchrome.no-blur", "userchrome.no-loadbar"
+   about:config -> "userchrome.performance" / "userchrome.no-rounded" /
+                   "userchrome.no-blur" / "userchrome.no-loadbar"
    --------------------------------------------------------------------- */
-@media -moz-pref("userchrome.performance") {
+@media -moz-pref("userchrome.performance"), -moz-pref("userchrome.no-rounded") {
   .browserStack > browser {
     clip-path: none !important;
+  }
+  .browserStack {
+    border: none !important;
   }
   .browserStack,
   .browserStack > browser,
@@ -1512,42 +1425,21 @@ moz-button.searchmode-switcher:hover::part(button),
   }
 }
 
-@media -moz-pref("userchrome.no-rounded") {
-  .browserStack > browser {
-    clip-path: none !important;
-  }
-  .browserStack,
-  .browserStack > browser,
-  #tabbrowser-tabbox {
-    border-radius: 0 !important;
-  }
-}
-
-@media -moz-pref("userchrome.performance") {
-  #urlbar[open] > #urlbar-background,
-  #urlbar[open] > .urlbar-background {
+@media -moz-pref("userchrome.performance"), -moz-pref("userchrome.no-blur") {
+  #urlbar[open] .urlbarView-background,
+  findbar:not([hidden]),
+  #statuspanel-label,
+  panel::part(content) {
     backdrop-filter: none !important;
-    background: var(--arrowpanel-background, #142636) !important;
   }
-}
-
-@media -moz-pref("userchrome.no-blur") {
   #urlbar[open] > #urlbar-background,
-  #urlbar[open] > .urlbar-background {
-    backdrop-filter: none !important;
-    background: var(--arrowpanel-background, #142636) !important;
+  #urlbar[open] > .urlbar-background,
+  #urlbar[open] .urlbarView-background {
+    background: var(--en-glass-tint) !important;
   }
 }
 
-@media -moz-pref("userchrome.performance") {
-  #urlbar-background::after,
-  .urlbar-background::after {
-    display: none !important;
-    animation: none !important;
-  }
-}
-
-@media -moz-pref("userchrome.no-loadbar") {
+@media -moz-pref("userchrome.performance"), -moz-pref("userchrome.no-loadbar") {
   #urlbar-background::after,
   .urlbar-background::after {
     display: none !important;
@@ -1557,15 +1449,11 @@ moz-button.searchmode-switcher:hover::part(button),
 
 
 /* ---------------------------------------------------------------------
-   12) SCROLLBARS DER BROWSER-OBERFLÄCHE (Tabs-Sidebar, Menüs, Dropdown)
-   Oben pink, je weiter man runterscrollt, desto mehr teal.
-   Läuft über "scroll-driven animations": die Animation hängt an der
-   Scroll-Position statt an der Zeit -> kostet quasi nichts.
-   Webseiten-Scrollbars: siehe userContent.css
+   12) SCROLLBARS DER BROWSER-OBERFLÄCHE (angepasst an Theme-Akzent 1 -> 2)
    --------------------------------------------------------------------- */
 :root {
-  --en-scroll-top:    rgba(255, 122, 149, 0.75);  /* Pink (oben)          */
-  --en-scroll-bottom: rgba(79, 227, 224, 0.75);   /* Teal (ganz unten)    */
+  --en-scroll-top:    color-mix(in srgb, var(--en-accent) 76%, transparent);
+  --en-scroll-bottom: color-mix(in srgb, var(--en-accent-2) 76%, transparent);
   --en-scroll-thumb:  var(--en-scroll-top);
   scrollbar-color: var(--en-scroll-thumb) transparent !important;
 }
@@ -1575,7 +1463,6 @@ moz-button.searchmode-switcher:hover::part(button),
   to   { scrollbar-color: var(--en-scroll-bottom) transparent; }
 }
 
-/* alle scrollbaren Bereiche der Oberfläche (Tabs-Sidebar, Menüs) */
 arrowscrollbox::part(scrollbox),
 #tabbrowser-arrowscrollbox::part(scrollbox),
 .urlbarView-body-inner,
@@ -1586,24 +1473,17 @@ arrowscrollbox::part(scrollbox),
 
 
 /* ---------------------------------------------------------------------
-   13) ZEN-LAYOUT für vertikale Tabs
-   about:config -> Boolean "userchrome.zen-layout" = true
-   Aktiv nur, wenn vertikale Tabs eingeschaltet sind.
-
-   Obere Leiste bleibt (kompakt, Adressleiste schmal & mittig),
-   Sidebar im Zen-Stil: angepinnte Tabs als Kachel-Raster,
-   normale Tabs schlicht, aktiver Tab hell umrandet.
+   13) ZEN-LAYOUT für vertikale Tabs (optional bei sidebar.verticalTabs=true)
    --------------------------------------------------------------------- */
 @media -moz-pref("userchrome.zen-layout") {
 @media -moz-pref("sidebar.verticalTabs") {
 
   :root {
-    --zen-urlbar-width:  560px;   /* Breite der Adressleiste oben          */
-    --zen-tile-height:   44px;    /* Höhe der Kacheln (angepinnte Tabs)    */
-    --zen-tile-columns:  3;       /* Kacheln pro Zeile                     */
+    --zen-urlbar-width:  560px;
+    --zen-tile-height:   44px;
+    --zen-tile-columns:  3;
   }
 
-  /* --- Obere Leiste bleibt, aber kompakt und mit schmaler Adressleiste */
   :root:not([customizing]) #nav-bar {
     padding-block: 3px !important;
   }
@@ -1613,10 +1493,9 @@ arrowscrollbox::part(scrollbox),
     width: var(--zen-urlbar-width) !important;
     max-width: var(--zen-urlbar-width) !important;
     min-width: 200px !important;
-    margin-inline: 4px auto !important;   /* direkt neben Neu laden, Icons bleiben rechts */
+    margin-inline: 4px auto !important;
   }
 
-  /* Dropdown nicht über den oberen Rand ziehen */
   #urlbar[breakout][breakout-extend],
   #urlbar[open] {
     top: var(--zen-dropdown-offset, 10px) !important;
@@ -1631,7 +1510,6 @@ arrowscrollbox::part(scrollbox),
     --toolbarbutton-inner-padding: 6px !important;
   }
 
-  /* --- Angepinnte Tabs als Kachel-Raster (Zen "Essentials") --------- */
   #vertical-pinned-tabs-container {
     display: grid !important;
     grid-template-columns: repeat(var(--zen-tile-columns), 1fr) !important;
@@ -1649,14 +1527,15 @@ arrowscrollbox::part(scrollbox),
 
   #vertical-pinned-tabs-container .tab-background {
     border-radius: 10px !important;
-    background: var(--en-glass) !important;
-    border: 1px solid var(--en-glass-border) !important;
+    background: var(--en-pinned-bg) !important;
+    border: 1px solid var(--en-pinned-border) !important;
     box-shadow: var(--en-glass-shine) !important;
   }
 
   #vertical-pinned-tabs-container .tabbrowser-tab[selected] .tab-background {
-    background: var(--en-active-bg) !important;
+    background: var(--en-active-gradient) !important;
     border-color: var(--en-active-border) !important;
+    box-shadow: var(--en-pinned-shadow) !important;
   }
 
   #vertical-pinned-tabs-container .tab-content {
@@ -1669,19 +1548,18 @@ arrowscrollbox::part(scrollbox),
     display: none !important;
   }
 
-  /* --- Normale Tabs: Zen-typisch schlicht ---------------------------- */
   #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([pinned]) .tab-background {
     background: transparent !important;
     border-color: transparent !important;
     box-shadow: none !important;
   }
   #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([pinned]):hover .tab-background {
-    background: var(--en-glass) !important;
+    background: var(--en-tab-hover-bg) !important;
   }
   #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([pinned])[selected] .tab-background {
-    background: var(--en-active-bg) !important;
+    background: var(--en-active-gradient) !important;
     border-color: var(--en-active-border) !important;
-    box-shadow: var(--en-glass-shine) !important;
+    box-shadow: var(--en-active-shadow) !important;
   }
 
 }
@@ -1689,35 +1567,10 @@ arrowscrollbox::part(scrollbox),
 
 
 /* ---------------------------------------------------------------------
-   14) TRENNLINIE ÜBER DEN SIDEBAR-ICONS (Einstellungen / Stern)
+   14) DOMAIN IN DER ADRESSLEISTE IN AKZENTFARBE
    --------------------------------------------------------------------- */
 :root {
-  /* Farbe der Linie, z. B. Teal: rgba(79, 227, 224, 0.45) */
-  --en-splitter-color: var(--en-glass-border);
-}
-
-#sidebar-tools-and-extensions-splitter {
-  appearance: none !important;
-  background: transparent !important;
-  border: none !important;
-  border-top: 1px solid var(--en-splitter-color) !important;
-  box-shadow: none !important;
-  opacity: 1 !important;
-}
-
-#sidebar-tools-and-extensions-splitter:hover {
-  border-top-color: var(--en-accent) !important;   /* beim Ziehen hervorheben */
-}
-
-
-/* ---------------------------------------------------------------------
-   15) DOMAIN IN DER ADRESSLEISTE EINFÄRBEN (z. B. "youtube.com")
-   Firefox hebt die Domain hervor und zeichnet den Rest (www., Pfad)
-   automatisch halbtransparent in derselben Farbe. Beim Anklicken /
-   Tippen wird wieder normal weiß angezeigt.
-   --------------------------------------------------------------------- */
-:root {
-  --en-domain-color: color-mix(in srgb, var(--en-accent) 80%, white);
+  --en-domain-color: color-mix(in srgb, var(--en-accent) 78%, var(--en-text));
 }
 
 #urlbar:not([focused]) #urlbar-input,
@@ -1727,15 +1580,12 @@ arrowscrollbox::part(scrollbox),
 
 
 /* ---------------------------------------------------------------------
-   16) SPLIT VIEW: Tab-Paar darf die Tab-Zeile nicht verschieben
-   Laut Inspektor: <tab-split-view-wrapper> (Grid) = 40px hoch, weil die
-   Tabs darin schon volle Zeilenhöhe (36px) haben + Rahmen/Abstand.
-   Fix: Rahmen genau Zeilenhöhe, Tabs darin entsprechend kleiner.
+   15) SPLIT VIEW & TAB-GRUPPEN: Zeilenhöhe stabil halten
    --------------------------------------------------------------------- */
 #tabbrowser-tabs:not([orient="vertical"]) tab-split-view-wrapper {
-  height: var(--en-row-height, calc(var(--en-tab-height) + 8px)) !important;
+  height: var(--en-row-height, calc(var(--en-tab-height) + 4px)) !important;
   min-height: 0 !important;
-  max-height: var(--en-row-height, calc(var(--en-tab-height) + 8px)) !important;
+  max-height: var(--en-row-height, calc(var(--en-tab-height) + 4px)) !important;
   padding-block: 0 !important;
   margin-block: 0 !important;
   box-sizing: border-box !important;
@@ -1748,147 +1598,16 @@ arrowscrollbox::part(scrollbox),
   min-height: 0 !important;
   max-height: 100% !important;
   margin-block: 0 !important;
-  padding-block: calc((var(--en-row-height, calc(var(--en-tab-height) + 8px)) - var(--en-tab-height)) / 2 - 2px) !important;
+  padding-block: calc((var(--en-row-height, calc(var(--en-tab-height) + 4px)) - var(--en-tab-height)) / 2 - 2px) !important;
 }
 
-/* alle Tabs in der Leiste mittig, falls doch etwas höher wird */
-#tabbrowser-tabs:not([orient="vertical"]) #tabbrowser-arrowscrollbox {
-  align-items: center !important;
-}
-
-
-/* ---------------------------------------------------------------------
-   17) ADAPTIVER HINTERGRUND (Farbe passt sich der Webseite an)
-   Voraussetzung: Erweiterung "Adaptive Tab Bar Colour" installieren.
-   Sie liest die Farbe der aktuellen Seite und übergibt sie an Firefox
-   (--lwt-accent-color). Hier wird daraus ein dunkler Verlauf gebaut,
-   damit der helle Text immer lesbar bleibt.
-   Ein-/Ausschalten: about:config -> Boolean "userchrome.adaptive" = true
-   --------------------------------------------------------------------- */
-@media -moz-pref("userchrome.adaptive") {
-
-  :root {
-    /* Seitenfarbe (Fallback: Nachtblau aus dem Windrad-Theme) */
-    --ad-page: var(--lwt-accent-color, var(--wd-night, #0f2a3a));
-
-    /* wie stark abgedunkelt wird (mehr = dunkler, besser lesbar) */
-    --ad-dark-left:  55%;   /* Abdunklung links (rechts mischt Violett rein) */
-
-    --ad-gradient: linear-gradient(90deg,
-      color-mix(in srgb, var(--ad-page), black var(--ad-dark-left)) 0%,
-      color-mix(in srgb, var(--ad-page), var(--wd-violet, #2c2144) 40%) 100%);
-
-    --toolbar-color: #f2ecf8 !important;
-    --lwt-text-color: #f2ecf8 !important;
-  }
-
-  :root,
-  #main-window,
-  body {
-    background: var(--ad-gradient) !important;
-    background-color: color-mix(in srgb, var(--ad-page), black var(--ad-dark-left)) !important;
-  }
-
-  /* Leisten durchsichtig, damit der adaptive Verlauf überall sichtbar ist */
-  #navigator-toolbox,
-  #titlebar,
-  #TabsToolbar,
-  #nav-bar,
-  #sidebar-main {
-    background: transparent !important;
-    background-image: none !important;
-  }
-}
-
-
-/* ---------------------------------------------------------------------
-   18) VERTIKALE TABS: saubere runde Ecken beim aktiven Tab
-   Nova legt beim aktiven Tab eine eigene Kontur (outline) mit anderer
-   Rundung darüber + unser äußerer Ring -> Ecken wirken eckig/doppelt.
-   Hier: nur noch EIN Rahmen, gleiche Rundung auf allen Ebenen.
-   --------------------------------------------------------------------- */
-#tabbrowser-tabs[orient="vertical"] {
-  --tab-border-radius: var(--en-radius) !important;
-}
-
-#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab,
-#tabbrowser-tabs[orient="vertical"] .tab-stack,
-#tabbrowser-tabs[orient="vertical"] .tab-background,
-#tabbrowser-tabs[orient="vertical"] .tab-background::before,
-#tabbrowser-tabs[orient="vertical"] .tab-background::after {
-  border-radius: var(--en-radius) !important;
-}
-
-#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab,
-#tabbrowser-tabs[orient="vertical"] .tab-background {
-  outline: none !important;
-}
-
-/* aktiver Tab: 1px hellerer Rahmen statt Rahmen + äußerem Ring */
-#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-background {
-  border: 1px solid var(--en-active-border) !important;
-  box-shadow: var(--en-glass-shine) !important;
-}
-
-
-/* ---------------------------------------------------------------------
-   19) STATUS-ANZEIGE UNTEN LINKS (Link-URL beim Drüberfahren)
-   Glas-Look wie das Adressleisten-Dropdown: getönt + Blur,
-   abgerundet, mit Abstand zum Rand.
-   --------------------------------------------------------------------- */
-#statuspanel {
-  margin: 0 0 10px 10px !important;   /* Abstand zu den runden Ecken */
-  padding: 0 !important;
-  border: none !important;
-  background: transparent !important;
-}
-
-#statuspanel[mirror] {
-  margin: 0 10px 10px 0 !important;   /* wenn es nach rechts ausweicht */
-}
-
-#statuspanel-label {
-  padding: 5px 12px !important;
-  border-radius: var(--en-radius) !important;
-  border: 1px solid var(--en-glass-border) !important;
-  background: var(--en-popup-bg) !important;
-  backdrop-filter: var(--en-popup-blur) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), var(--en-glass-shine) !important;
-  color: var(--en-text) !important;
-  font-size: 12px !important;
-}
-
-
-/* ---------------------------------------------------------------------
-   20) VOLLBILD: keine Ränder, keine runden Ecken
-   (Video-Vollbild = inDOMFullscreen, F11 = inFullscreen)
-   --------------------------------------------------------------------- */
-:root[inDOMFullscreen] #tabbrowser-tabbox,
-:root[inFullscreen] #tabbrowser-tabbox {
-  margin: 0 !important;
-  border-radius: 0 !important;
-}
-
-:root[inDOMFullscreen] .browserStack,
-:root[inDOMFullscreen] .browserStack > browser,
-:root[inFullscreen] .browserStack,
-:root[inFullscreen] .browserStack > browser {
-  border-radius: 0 !important;
-  clip-path: none !important;
-}
-
-
-/* ---------------------------------------------------------------------
-   21) TAB-GRUPPEN: Gruppen-Label darf die Tab-Zeile nicht verschieben
-   (gleiches Problem wie bei Split View: Label bringt eigene Höhe mit)
-   --------------------------------------------------------------------- */
 #tabbrowser-tabs:not([orient="vertical"]) tab-group,
 #tabbrowser-tabs:not([orient="vertical"]) .tab-group-label-container {
   align-self: center !important;
   align-items: center !important;
   margin-block: 0 !important;
   padding-block: 0 !important;
-  max-height: var(--en-row-height, calc(var(--en-tab-height) + 8px)) !important;
+  max-height: var(--en-row-height, calc(var(--en-tab-height) + 4px)) !important;
 }
 
 #tabbrowser-tabs:not([orient="vertical"]) .tab-group-label {
@@ -1902,33 +1621,101 @@ arrowscrollbox::part(scrollbox),
 
 
 /* ---------------------------------------------------------------------
-   22) HOVER-EFFEKT AUF DER ADRESSLEISTE (Helium-Stil)
-   Beim Drüberfahren wird das Glas etwas heller und die Kante leuchtet.
+   16) ADAPTIVER HINTERGRUND (mit Erweiterung "Adaptive Tab Bar Colour")
+   about:config -> Boolean "userchrome.adaptive" = true
+   Auch hier passt sich das Glas dynamisch an die Webseiten-Farbe an.
    --------------------------------------------------------------------- */
-#urlbar-background,
-.urlbar-background {
-  transition: background-color 150ms ease, border-color 150ms ease !important;
-}
+@media -moz-pref("userchrome.adaptive") {
 
-#urlbar:not([focused], [open]):hover #urlbar-background,
-#urlbar:not([focused], [open]):hover .urlbar-background {
-  background: var(--en-glass-hover) !important;
-  border-color: color-mix(in srgb, var(--en-accent) 45%, var(--en-glass-border)) !important;
+  :root {
+    --ad-page: var(--lwt-accent-color, var(--wd-night, #0f2a3a));
+    --ad-dark-left: 55%;
+
+    --ad-gradient: linear-gradient(90deg,
+      color-mix(in srgb, var(--ad-page), black var(--ad-dark-left)) 0%,
+      color-mix(in srgb, var(--ad-page), var(--wd-violet, #2c2144) 40%) 100%);
+
+    --wd-night:  color-mix(in srgb, var(--ad-page), black 58%);
+    --wd-wine:   color-mix(in srgb, var(--ad-page), var(--wd-violet, #2c2144) 42%);
+    --wd-panel:  color-mix(in srgb, var(--ad-page), black 48%);
+    --wd-accent: color-mix(in srgb, var(--ad-page) 65%, white);
+
+    --toolbar-color: #f2ecf8 !important;
+    --lwt-text-color: #f2ecf8 !important;
+  }
+
+  :root,
+  #main-window,
+  body {
+    background: var(--ad-gradient) !important;
+    background-color: color-mix(in srgb, var(--ad-page), black var(--ad-dark-left)) !important;
+  }
+
+  #navigator-toolbox,
+  #titlebar,
+  #TabsToolbar,
+  #nav-bar,
+  #PersonalToolbar,
+  #sidebar-main {
+    background: transparent !important;
+    background-image: none !important;
+  }
 }
 
 
 /* ---------------------------------------------------------------------
-   23) DROPDOWN DER ADRESSLEISTE: eine Fläche in deinen Farben
-   Laut Inspektor liegt div.urlbarView-background hinter der GANZEN
-   geöffneten Leiste (Eingabezeile + Liste). Deshalb bekommt nur sie
-   Farbe, Rahmen und Rundung; die Eingabezeile wird durchsichtig ->
-   kein zweiter Rahmen innen.
+   17) STATUS-ANZEIGE UNTEN LINKS (schwebende Link-Vorschau im Glas-Stil)
    --------------------------------------------------------------------- */
-:root {
-  --en-open-border: color-mix(in srgb, var(--en-accent) 55%, var(--en-glass-border));
+#statuspanel {
+  margin: 0 0 14px 14px !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
 }
 
-/* Novas eigene Fokus-Kontur um die Eingabezeile entfernen */
+#statuspanel[mirror] {
+  margin: 0 14px 14px 0 !important;
+}
+
+#statuspanel-label {
+  padding: 4px 11px !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--en-popup-border) !important;
+  background: var(--en-popup-bg) !important;
+  backdrop-filter: var(--en-popup-blur) !important;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--en-glass-depth) 60%, rgba(0, 0, 0, 0.45)), var(--en-glass-shine) !important;
+  color: var(--en-text) !important;
+  font-size: 12px !important;
+}
+
+
+/* ---------------------------------------------------------------------
+   18) VOLLBILD: keine Ränder, keine runden Ecken
+   --------------------------------------------------------------------- */
+:root[inDOMFullscreen] #tabbrowser-tabbox,
+:root[inFullscreen] #tabbrowser-tabbox {
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+:root[inDOMFullscreen] .browserStack,
+:root[inDOMFullscreen] .browserStack > browser,
+:root[inFullscreen] .browserStack,
+:root[inFullscreen] .browserStack > browser {
+  border: none !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+}
+
+
+/* ---------------------------------------------------------------------
+   19) DROPDOWN DER ADRESSLEISTE & ANIMATIONEN
+   --------------------------------------------------------------------- */
+:root {
+  --en-open-speed: 220ms;
+  --urlbarView-separator-color: transparent !important;
+}
+
 #urlbar #urlbar-input-container,
 #urlbar .urlbar-input-container {
   outline: none !important;
@@ -1936,8 +1723,6 @@ arrowscrollbox::part(scrollbox),
   box-shadow: none !important;
 }
 
-/* offene Eingabezeile = OBERER Teil der Fläche:
-   Farbe + Rahmen oben/seitlich, oben rund, unten gerade */
 #urlbar[open] > #urlbar-background,
 #urlbar[open] > .urlbar-background,
 #urlbar[open][focused] > #urlbar-background,
@@ -1951,18 +1736,16 @@ arrowscrollbox::part(scrollbox),
   backdrop-filter: none !important;
 }
 
-/* Liste = UNTERER Teil: gleiche Farbe, Rahmen seitlich/unten,
-   unten rund, oben gerade -> nahtloser Übergang */
 #urlbar[open] .urlbarView-background {
   background-color: var(--en-popup-bg) !important;
   background-image: none !important;
+  backdrop-filter: var(--en-popup-blur) !important;
   border: 1px solid var(--en-open-border) !important;
   border-top: none !important;
   border-radius: 0 0 var(--en-urlbar-radius) var(--en-urlbar-radius) !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: var(--en-popup-shadow) !important;
 }
 
-/* innere Listen-Ebenen durchsichtig, damit nichts Schwarzes drüberliegt */
 #urlbar[open] .urlbarView,
 #urlbar[open] .urlbarView-body-outer,
 #urlbar[open] .urlbarView-body-inner,
@@ -1970,21 +1753,13 @@ arrowscrollbox::part(scrollbox),
   background-color: transparent !important;
 }
 
-/* Trennlinie zwischen Eingabe und Ergebnissen weg */
-:root {
-  --urlbarView-separator-color: transparent !important;
+#urlbar[open] .urlbarView-row {
+  border-radius: 8px !important;
+  animation: en-url-row calc(var(--en-open-speed) + 60ms) ease-out both;
 }
-
-
-/* ---------------------------------------------------------------------
-   24) ÖFFNEN-ANIMATION DER ADRESSLEISTE
-   Liste klappt von oben auf und blendet ein, die Einträge folgen
-   leicht versetzt nacheinander. Die Liste wächst von ihrer Oberkante
-   aus -> bleibt nahtlos an der Eingabezeile.
-   Nur transform/opacity -> läuft auf der Grafikkarte.
-   --------------------------------------------------------------------- */
-:root {
-  --en-open-speed: 220ms;   /* Dauer der Animation */
+#urlbar[open] .urlbarView-row[selected],
+#urlbar[open] .urlbarView-row:hover {
+  background-color: color-mix(in srgb, var(--en-accent) 16%, color-mix(in srgb, var(--en-text) 6%, transparent)) !important;
 }
 
 #urlbar[open] .urlbarView,
@@ -1993,10 +1768,6 @@ arrowscrollbox::part(scrollbox),
   animation: en-url-open var(--en-open-speed) cubic-bezier(.2, .9, .3, 1.05);
 }
 
-/* Einträge nacheinander (gestaffelt) */
-#urlbar[open] .urlbarView-row {
-  animation: en-url-row calc(var(--en-open-speed) + 60ms) ease-out both;
-}
 #urlbar[open] .urlbarView-row:nth-child(2) { animation-delay: 20ms; }
 #urlbar[open] .urlbarView-row:nth-child(3) { animation-delay: 40ms; }
 #urlbar[open] .urlbarView-row:nth-child(4) { animation-delay: 60ms; }
@@ -2023,9 +1794,7 @@ arrowscrollbox::part(scrollbox),
 
 
 /* ---------------------------------------------------------------------
-   25) DOWNLOAD-ANIMATION (Zen-Stil)
-   Beim Start eines Downloads hüpft der Download-Button und leuchtet
-   in der Akzentfarbe; während des Downloads pulsiert er sanft.
+   20) DOWNLOAD-ANIMATION (Zen-Stil, theme-adaptiv)
    --------------------------------------------------------------------- */
 #downloads-button[notification="start"] .toolbarbutton-icon,
 #downloads-button[notification="start"] .toolbarbutton-badge-stack,
@@ -2039,13 +1808,11 @@ arrowscrollbox::part(scrollbox),
   box-shadow: 0 0 0 1px var(--en-accent), 0 0 14px var(--en-accent) !important;
 }
 
-/* läuft gerade ein Download -> sanftes Pulsieren */
 #downloads-button[progress] > .toolbarbutton-badge-stack {
   border-radius: 8px !important;
   animation: en-dl-pulse 1.6s ease-in-out infinite;
 }
 
-/* fertig -> kurzer Aufleucht-Effekt */
 #downloads-button[attention="success"] > .toolbarbutton-badge-stack {
   border-radius: 8px !important;
   animation: en-dl-done 900ms ease-out 1;
@@ -2063,7 +1830,7 @@ arrowscrollbox::part(scrollbox),
 }
 
 @keyframes en-dl-done {
-  0%   { box-shadow: 0 0 0 1px #4fe3e0, 0 0 16px #4fe3e0; }
+  0%   { box-shadow: 0 0 0 1px var(--en-accent-2), 0 0 16px var(--en-accent-2); }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 
@@ -2073,38 +1840,39 @@ arrowscrollbox::part(scrollbox),
 
 
 /* ---------------------------------------------------------------------
-   26) TAB-VORSCHAU BEIM DRÜBERFAHREN in deinen Farben
-   (Karte mit Titel, Adresse und "Add Note", auch für Tab-Gruppen)
+   21) PANELS & TAB-VORSCHAU IM EINHEITLICHEN THEME-GLAS
    --------------------------------------------------------------------- */
+panel,
 #tab-preview-panel,
 #tabgroup-preview-panel,
 .tab-preview-panel {
   --panel-background: var(--en-popup-bg) !important;
   --panel-background-color: var(--en-popup-bg) !important;
   --arrowpanel-background: var(--en-popup-bg) !important;
-  --panel-border-color: var(--en-open-border, var(--en-glass-border)) !important;
-  --arrowpanel-border-color: var(--en-open-border, var(--en-glass-border)) !important;
+  --panel-border-color: var(--en-popup-border) !important;
+  --arrowpanel-border-color: var(--en-popup-border) !important;
   --panel-color: var(--en-text) !important;
-  --panel-border-radius: var(--en-radius-big) !important;
+  --arrowpanel-color: var(--en-text) !important;
+  --panel-border-radius: 12px !important;
+  --arrowpanel-border-radius: 12px !important;
 }
 
 #tab-preview-panel::part(content),
 #tabgroup-preview-panel::part(content),
 .tab-preview-panel::part(content) {
   background: var(--en-popup-bg) !important;
-  border: 1px solid var(--en-open-border, var(--en-glass-border)) !important;
-  border-radius: var(--en-radius-big) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), var(--en-glass-shine) !important;
+  backdrop-filter: var(--en-popup-blur) !important;
+  border: 1px solid var(--en-popup-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--en-popup-shadow) !important;
   color: var(--en-text) !important;
 }
 
-/* Adresse in der Vorschau dezent */
 #tab-preview-panel .tab-preview-uri,
 .tab-preview-panel .tab-preview-uri {
   color: var(--en-text-muted) !important;
 }
 
-/* "Add Note"-Zeile: Hover im Glas-Stil */
 #tab-preview-panel toolbarbutton:hover,
 #tab-preview-panel button:hover,
 #tab-preview-panel [role="button"]:hover {
@@ -2114,35 +1882,19 @@ arrowscrollbox::part(scrollbox),
 
 
 /* ---------------------------------------------------------------------
-   27) TAB-ANIMATIONEN (vertikal + horizontal)
-   a) Neuer Tab: Platz öffnet sich weich (die anderen Tabs rutschen
-      sanft zur Seite statt zu springen), dann gleitet der Tab rein
-      und leuchtet kurz in der Akzentfarbe auf
-   b) Schließen: Tab blendet aus und schrumpft
-   c) Tab-Wechsel: Hintergrund und Rahmen blenden weich über
-   d) Kleines "Eindrücken" beim Klicken
-   e) Angepinnte Tabs ploppen beim Anpinnen auf
-
-   Hinweis: Firefox markiert Tabs dauerhaft als "eingeblendet". Deshalb
-   spielt (a) auch beim Browser-Start und nach dem Verschieben eines
-   Tabs per Drag & Drop einmal ab.
-   Sind unter Windows die Animationen aus (Einstellungen ->
-   Barrierefreiheit -> Animationseffekte), schaltet Firefox alle
-   Animationen ab – auch diese.
+   22) TAB-ANIMATIONEN (vertikal + horizontal, Vivaldi Pop-In)
    --------------------------------------------------------------------- */
 :root {
-  --en-newtab-speed: 280ms;                        /* Dauer neuer Tab   */
-  --en-tab-ease: cubic-bezier(.2, .9, .3, 1.15);   /* leichtes Federn   */
+  --en-newtab-speed: 240ms;
+  --en-tab-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* a) NEUER TAB – vertikal: Platz öffnet sich von oben nach unten.
-      Der Tab startet mit negativem Abstand (liegt "unter" dem vorigen)
-      und schiebt die Tabs darunter weich nach unten. */
+/* Vertikal: Platz öffnet sich weich */
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[fadein]:not([pinned]) {
   animation: en-vtab-room var(--en-newtab-speed) cubic-bezier(.3, .8, .3, 1);
 }
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[fadein]:not([pinned]) .tab-stack {
-  animation: en-vtab-in var(--en-newtab-speed) var(--en-tab-ease) 60ms both;
+  animation: en-vtab-in var(--en-newtab-speed) var(--en-tab-ease) 50ms both;
 }
 @keyframes en-vtab-room {
   from { margin-top: calc(-1 * var(--en-vtab-height) - 4px); }
@@ -2153,63 +1905,51 @@ arrowscrollbox::part(scrollbox),
   to   { opacity: 1; transform: none; }
 }
 
-/* a) NEUER TAB – horizontal: Tab ploppt aus der Mitte auf */
+/* Horizontal: weiches Pop-In von unten (wie hanamiTabPopIn) */
 #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[fadein]:not([pinned]) .tab-stack {
   animation: en-htab-in var(--en-newtab-speed) var(--en-tab-ease) both;
 }
 @keyframes en-htab-in {
-  from { opacity: 0; transform: translateY(4px) scale(0.86); }
+  from { opacity: 0; transform: translateY(6px) scale(0.9); }
   to   { opacity: 1; transform: none; }
 }
 
-/* a) kurzes Aufleuchten (beide Richtungen) */
+/* Kurzes Aufleuchten in der Theme-Akzentfarbe */
 .tabbrowser-tab[fadein]:not([pinned]) .tab-background {
-  animation: en-tab-glow 700ms ease-out;
+  animation: en-tab-glow 650ms ease-out;
 }
 @keyframes en-tab-glow {
-  0%   { filter: brightness(1.35) drop-shadow(0 0 6px var(--en-accent)); }
+  0%   { filter: brightness(1.3) drop-shadow(0 0 6px var(--en-accent)); }
   100% { filter: none; }
 }
 
-/* b) SCHLIESSEN: ausblenden + schrumpfen (solange Firefox den Tab
-      beim Schließen noch kurz stehen lässt) */
 .tabbrowser-tab[closing] .tab-stack {
   opacity: 0 !important;
   transform: scale(0.9);
   transition: opacity 150ms ease, transform 150ms ease !important;
 }
 
-/* c) TAB-WECHSEL: Fläche, Rahmen und Leuchten blenden weich über */
-.tabbrowser-tab .tab-background {
-  transition: background-color 180ms ease, border-color 180ms ease,
-              box-shadow 220ms ease, filter 220ms ease !important;
-}
-.tabbrowser-tab .tab-label {
-  transition: opacity 180ms ease;
-}
-
-/* d) beim Klicken ganz leicht eindrücken */
 .tabbrowser-tab:active:not([pinned]) .tab-stack,
 #vertical-tabs-newtab-button:active,
 #tabs-newtab-button:active,
 #new-tab-button:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
   transition: transform 80ms ease;
 }
 
-/* e) ANGEPINNT: kleines Aufploppen der Kachel */
 .tabbrowser-tab[pinned][fadein] .tab-stack {
-  animation: en-pin-in 320ms var(--en-tab-ease) both;
+  animation: en-pin-in 300ms var(--en-tab-ease) both;
 }
 @keyframes en-pin-in {
-  from { opacity: 0; transform: scale(0.7); }
+  from { opacity: 0; transform: scale(0.75); }
   to   { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tabbrowser-tab,
   .tabbrowser-tab .tab-stack,
-  .tabbrowser-tab .tab-background {
+  .tabbrowser-tab .tab-background,
+  findbar {
     animation: none !important;
     transition: none !important;
   }
@@ -2217,21 +1957,14 @@ arrowscrollbox::part(scrollbox),
 
 
 /* ---------------------------------------------------------------------
-   28) VERTIKALE TABS: FEINSCHLIFF
-   a) Akzent-Streifen links am aktiven Tab
-   b) Lange Titel laufen weich aus statt hart abgeschnitten
-   c) Hover: Tab rückt leicht nach rechts, Favicon wird etwas größer
-   d) Entladene (schlafende) Tabs gedimmt
-   e) "New Tab" als gestrichelte Pille
-   f) Runde Schließen-Buttons, beim Hover rötlich
-   g) Icons unten (Einstellungen / Stern) im Glas-Stil
+   23) VERTIKALE TABS: FEINSCHLIFF & SIDEBAR-BUTTONS
    --------------------------------------------------------------------- */
 :root {
-  --en-stripe-width: 3px;                 /* Dicke des Akzent-Streifens   */
-  --en-close-hover:  #ff8a9c;             /* Farbe des X beim Hover        */
+  --en-stripe-width: 3px;
+  --en-close-hover:  #ff8a9c;
+  --en-splitter-color: var(--en-glass-border);
 }
 
-/* a) Akzent-Streifen: wächst beim Aktivieren von der Mitte aus */
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab .tab-stack {
   position: relative !important;
 }
@@ -2255,12 +1988,10 @@ arrowscrollbox::part(scrollbox),
   opacity: 1;
   transform: scaleY(1);
 }
-/* Platz für den Streifen */
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([pinned]) .tab-content {
   padding-inline-start: 12px !important;
 }
 
-/* b) weicher Titel-Auslauf */
 #tabbrowser-tabs[orient="vertical"] .tab-label {
   text-overflow: clip !important;
 }
@@ -2268,7 +1999,6 @@ arrowscrollbox::part(scrollbox),
   mask-image: linear-gradient(to left, transparent 0, black 28px) !important;
 }
 
-/* c) Hover-Bewegung */
 #tabbrowser-tabs[orient="vertical"] .tab-content,
 #tabbrowser-tabs[orient="vertical"] .tab-icon-image {
   transition: transform 160ms ease !important;
@@ -2280,15 +2010,13 @@ arrowscrollbox::part(scrollbox),
   transform: scale(1.1);
 }
 
-/* d) entladene Tabs gedimmt (Hover holt sie zurück) */
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([pending], [discarded]):not(:hover) .tab-icon-stack,
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([pending], [discarded]):not(:hover) .tab-label-container {
-  opacity: 0.45 !important;
+  opacity: 0.42 !important;
   filter: grayscale(0.6);
   transition: opacity 150ms ease;
 }
 
-/* e) "New Tab" als gestrichelte Pille */
 #vertical-tabs-newtab-button {
   border: 1px dashed var(--en-glass-border) !important;
   border-radius: var(--en-radius) !important;
@@ -2299,12 +2027,11 @@ arrowscrollbox::part(scrollbox),
 #vertical-tabs-newtab-button:hover {
   opacity: 1 !important;
   border-style: solid !important;
-  border-color: var(--en-open-border, var(--en-accent)) !important;
+  border-color: var(--en-open-border) !important;
   background: var(--en-glass-hover) !important;
   box-shadow: 0 0 10px var(--en-accent-soft) !important;
 }
 
-/* f) runde Schließen-Buttons */
 #tabbrowser-tabs[orient="vertical"] .tab-close-button {
   width: 20px !important;
   height: 20px !important;
@@ -2318,191 +2045,31 @@ arrowscrollbox::part(scrollbox),
   fill: var(--en-close-hover) !important;
 }
 
-/* g) Icons unten im Glas-Stil
-   Die Knöpfe liegen im Shadow-DOM von <sidebar-main>; von außen gehen
-   nur Variablen rein -> jeder Knopf wird eine kleine Glas-Kachel. */
-#sidebar-main {
-  --button-background-color: var(--en-glass) !important;
-  --button-background-color-hover: var(--en-glass-hover) !important;
-  --button-background-color-active: var(--en-active-bg) !important;
-  --button-background-color-ghost: var(--en-glass) !important;
-  --button-background-color-ghost-hover: var(--en-glass-hover) !important;
-  --button-background-color-ghost-active: var(--en-active-bg) !important;
-  --button-border-color: var(--en-glass-border) !important;
-  --button-border-color-hover: var(--en-open-border, var(--en-glass-border)) !important;
-  --button-border-radius: var(--en-radius) !important;
-}
-/* Trennlinie darüber als weicher Verlauf statt harter Linie */
 #sidebar-tools-and-extensions-splitter {
-  border-top: none !important;
+  appearance: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
   height: 1px !important;
   background: linear-gradient(90deg, transparent, var(--en-splitter-color), transparent) !important;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  #tabbrowser-tabs[orient="vertical"] .tab-content,
-  #tabbrowser-tabs[orient="vertical"] .tab-icon-image,
-  #tabbrowser-tabs[orient="vertical"] .tab-stack::before {
-    transition: none !important;
-  }
+#sidebar-tools-and-extensions-splitter:hover {
+  background: linear-gradient(90deg, transparent, var(--en-accent), transparent) !important;
 }
 
-
-/* ---------------------------------------------------------------------
-   29) SCHLIESSEN-BUTTON NUR BEIM DRÜBERFAHREN (alle Tabs, auch aktiver)
-   Nicht gehovert: Button ist weg UND nicht klickbar, der Titel bekommt
-   den Platz. Schließen geht immer auch per mittlerer Maustaste.
-
-   Komplett ausblenden wie bei Zen (nur mittlere Maustaste):
-   about:config -> Boolean "userchrome.no-close-button" = true
-   --------------------------------------------------------------------- */
-#tabbrowser-tabs .tabbrowser-tab:not([pinned]) .tab-close-button {
-  transition: opacity 150ms ease, width 150ms ease,
-              background-color 150ms ease, color 150ms ease !important;
-}
-
-#tabbrowser-tabs .tabbrowser-tab:not([pinned]):not(:hover) .tab-close-button {
-  opacity: 0 !important;
-  width: 0 !important;
-  min-width: 0 !important;
-  padding-inline: 0 !important;
-  margin-inline: 0 !important;
-  pointer-events: none !important;
-}
-
-@media -moz-pref("userchrome.no-close-button") {
-  .tabbrowser-tab .tab-close-button {
-    display: none !important;
-  }
-}
-
-
-/* ---------------------------------------------------------------------
-   30) HORIZONTALE TABS WIE DIE VERTIKALEN
-   Gleiche Optik und gleiches Verhalten, nur an die Richtung angepasst:
-   - aktiver Tab: 1px heller Rahmen (kein äußerer Ring) +
-     Akzent-Streifen UNTEN statt links
-   - weicher Titel-Auslauf
-   - Hover: Tab hebt sich leicht an, Favicon wird größer
-   - schlafende Tabs gedimmt
-   - "+" als gestrichelte Pille, runde Schließen-Buttons
-   --------------------------------------------------------------------- */
-#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[selected] .tab-background {
-  border: 1px solid var(--en-active-border) !important;
-  box-shadow: var(--en-glass-shine) !important;
-  outline: none !important;
-}
-
-/* Akzent-Streifen unten */
-#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab .tab-stack {
-  position: relative !important;
-}
-#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([pinned]) .tab-stack::before {
-  content: "";
-  position: absolute;
-  bottom: 3px;
-  left: 30%;
-  right: 30%;
-  height: var(--en-stripe-width);
-  border-radius: 99px;
-  background: var(--en-accent);
-  box-shadow: 0 0 8px var(--en-accent);
-  opacity: 0;
-  transform: scaleX(0);
-  transition: transform 220ms cubic-bezier(.2, .9, .3, 1.2), opacity 180ms ease;
-  pointer-events: none;
-  z-index: 1;
-}
-#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[selected]:not([pinned]) .tab-stack::before {
-  opacity: 1;
-  transform: scaleX(1);
-}
-
-/* weicher Titel-Auslauf */
-#tabbrowser-tabs:not([orient="vertical"]) .tab-label {
-  text-overflow: clip !important;
-}
-#tabbrowser-tabs:not([orient="vertical"]) .tab-label-container {
-  mask-image: linear-gradient(to left, transparent 0, black 22px) !important;
-}
-
-/* Hover: leicht anheben, Favicon größer */
-#tabbrowser-tabs:not([orient="vertical"]) .tab-content,
-#tabbrowser-tabs:not([orient="vertical"]) .tab-icon-image {
-  transition: transform 160ms ease !important;
-}
-#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([selected]):hover .tab-content {
-  transform: translateY(-1px);
-}
-#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:hover .tab-icon-image {
-  transform: scale(1.1);
-}
-
-/* schlafende Tabs gedimmt */
-#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:is([pending], [discarded]):not(:hover) .tab-icon-stack,
-#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:is([pending], [discarded]):not(:hover) .tab-label-container {
-  opacity: 0.45 !important;
-  filter: grayscale(0.6);
-  transition: opacity 150ms ease;
-}
-
-/* runde Schließen-Buttons */
-#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:hover .tab-close-button {
-  width: 20px !important;
-  height: 20px !important;
-  padding: 4px !important;
-  border-radius: 50% !important;
-}
-#tabbrowser-tabs:not([orient="vertical"]) .tab-close-button:hover {
-  background-color: color-mix(in srgb, var(--en-close-hover) 22%, transparent) !important;
-  color: var(--en-close-hover) !important;
-  fill: var(--en-close-hover) !important;
-}
-
-/* "+" als gestrichelte Pille */
-#TabsToolbar #tabs-newtab-button > .toolbarbutton-icon,
-#TabsToolbar #new-tab-button > .toolbarbutton-icon {
-  border: 1px dashed var(--en-glass-border) !important;
-  border-radius: var(--en-radius) !important;
-  background: transparent !important;
-  opacity: 0.75;
-  transition: border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease !important;
-}
-#TabsToolbar #tabs-newtab-button:hover > .toolbarbutton-icon,
-#TabsToolbar #new-tab-button:hover > .toolbarbutton-icon {
-  opacity: 1;
-  border-style: solid !important;
-  border-color: var(--en-open-border, var(--en-accent)) !important;
-  background: var(--en-glass-hover) !important;
-  box-shadow: 0 0 10px var(--en-accent-soft) !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tabbrowser-tab .tab-content,
-  .tabbrowser-tab .tab-icon-image,
-  .tabbrowser-tab .tab-stack::before,
-  .tabbrowser-tab .tab-close-button {
-    transition: none !important;
-  }
-}
-
-
-/* ---------------------------------------------------------------------
-   32) SIDEBAR-ICONS UNTEN (Einstellungen / Stern) im Glas-Stil
-   Die Knöpfe sind Firefox-"moz-button"s im Shadow-DOM von <sidebar-main>.
-   Von außen kommt man nur über Variablen ran -> hier werden alle Zustände
-   (normal, Hover, gedrückt, aktiv/ausgewählt) auf Glas umgestellt.
-   Vorher war der aktive Knopf in Firefox' Standard-Lila gefüllt.
-   --------------------------------------------------------------------- */
+/* Sidebar-Icons unten (Einstellungen / Stern) im Glas-Stil */
 #sidebar-main,
 sidebar-main {
-  /* normal / Hover / gedrückt */
+  --button-background-color:              var(--en-glass) !important;
+  --button-background-color-hover:        var(--en-glass-hover) !important;
+  --button-background-color-active:       var(--en-active-bg) !important;
   --button-background-color-ghost:        transparent !important;
   --button-background-color-ghost-hover:  var(--en-glass-hover) !important;
   --button-background-color-ghost-active: var(--en-glass-hover) !important;
+  --button-border-color:                  var(--en-glass-border) !important;
+  --button-border-color-hover:            var(--en-open-border) !important;
   --button-border-radius:                 var(--en-radius) !important;
 
-  /* aktiv / ausgewählt (z. B. Einstellungen offen) -> Glas statt Lila */
   --button-background-color-checked:          var(--en-active-bg) !important;
   --button-background-color-ghost-checked:    var(--en-active-bg) !important;
   --button-background-color-selected:         var(--en-active-bg) !important;
@@ -2511,7 +2078,6 @@ sidebar-main {
   --button-text-color-ghost-checked:          var(--en-text) !important;
   --button-border-color-checked:              var(--en-active-border) !important;
 
-  /* manche Zustände nutzen die "primary"-Farben (= Akzent) */
   --button-background-color-primary:          var(--en-active-bg) !important;
   --button-background-color-primary-hover:    color-mix(in srgb, var(--en-accent) 28%, var(--en-glass-hover)) !important;
   --button-background-color-primary-active:   var(--en-active-bg) !important;
@@ -2521,27 +2087,41 @@ sidebar-main {
   --button-border-color-primary:              var(--en-active-border) !important;
 }
 
+/* Schließen-Button auf Tabs (Hover oder komplett aus über userchrome.no-close-button) */
+#tabbrowser-tabs .tabbrowser-tab:not([pinned]) .tab-close-button {
+  transition: opacity 150ms ease, width 150ms ease,
+              background-color 150ms ease, color 150ms ease !important;
+}
+#tabbrowser-tabs .tabbrowser-tab:not([pinned]):not(:hover) .tab-close-button {
+  opacity: 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+  pointer-events: none !important;
+}
+@media -moz-pref("userchrome.no-close-button") {
+  .tabbrowser-tab .tab-close-button {
+    display: none !important;
+  }
+}
+
 
 /* ---------------------------------------------------------------------
-   33) DOWNLOADS – panel and Library window (Windrad / glass)
-   Panel: one glass surface (no box inside a box), compact rows with the
-   file icon in a small tile, name + details, round action button that
-   shows up on hover, progress bar in the theme gradient.
-   Library (Ctrl+Shift+Y -> Downloads): slim list rows instead of big cards.
+   24) DOWNLOADS – Panel und Library-Fenster (Theme-Glas)
    --------------------------------------------------------------------- */
 :root {
   --en-dl-width: 360px;
-  --en-dl-row:   color-mix(in srgb, white 4%, transparent);
-  --en-dl-hover: color-mix(in srgb, white 9%, transparent);
-  --en-dl-line:  color-mix(in srgb, white 10%, transparent);
+  --en-dl-row:   color-mix(in srgb, var(--en-text) 4%, transparent);
+  --en-dl-hover: color-mix(in srgb, var(--en-accent) 10%, color-mix(in srgb, var(--en-text) 7%, transparent));
+  --en-dl-line:  color-mix(in srgb, var(--en-text) 10%, transparent);
   --en-dl-muted: color-mix(in srgb, var(--en-text) 58%, transparent);
 }
 
-/* ---- the panel itself: only the panel draws the glass ----------------- */
 #downloadsPanel {
   --arrowpanel-padding: 6px !important;
-  --arrowpanel-border-radius: 16px !important;
-  --panel-border-radius: 16px !important;
+  --arrowpanel-border-radius: 14px !important;
+  --panel-border-radius: 14px !important;
 }
 #downloadsPanel-mainView,
 #downloadsPanel-blockedSubview {
@@ -2553,7 +2133,6 @@ sidebar-main {
   box-sizing: border-box !important;
 }
 
-/* ---- list --------------------------------------------------------------- */
 #downloadsPanel #downloadsListBox {
   margin: 0 !important;
   padding: 0 !important;
@@ -2567,7 +2146,7 @@ sidebar-main {
   margin: 0 0 4px !important;
   padding: 6px 6px 6px 8px !important;
   border: 1px solid transparent !important;
-  border-radius: 12px !important;
+  border-radius: 11px !important;
   background: var(--en-dl-row) !important;
   color: var(--en-text) !important;
   box-sizing: border-box !important;
@@ -2579,12 +2158,11 @@ sidebar-main {
   border-color: var(--en-dl-line) !important;
 }
 #downloadsPanel #downloadsListBox > richlistitem[selected] {
-  background: color-mix(in srgb, var(--en-accent) 12%, var(--en-dl-row)) !important;
-  border-color: color-mix(in srgb, var(--en-accent) 35%, transparent) !important;
+  background: color-mix(in srgb, var(--en-accent) 14%, var(--en-dl-row)) !important;
+  border-color: color-mix(in srgb, var(--en-accent) 38%, transparent) !important;
   outline: none !important;
 }
 
-/* main area: no own background (that made the "card in a card") */
 #downloadsPanel .downloadMainArea {
   background: transparent !important;
   padding: 0 !important;
@@ -2592,18 +2170,16 @@ sidebar-main {
 }
 #downloadsPanel .downloadMainArea:hover { background: transparent !important; }
 
-/* file icon in a small glass tile */
 #downloadsPanel .downloadTypeIcon {
   width: 32px !important;
   height: 32px !important;
   padding: 6px !important;
   margin-inline-end: 10px !important;
   border-radius: 9px !important;
-  background: color-mix(in srgb, white 7%, transparent) !important;
+  background: color-mix(in srgb, var(--en-text) 7%, transparent) !important;
   box-sizing: border-box !important;
 }
 
-/* name + details */
 #downloadsPanel .downloadTarget {
   color: var(--en-text) !important;
   font-weight: 600 !important;
@@ -2615,21 +2191,19 @@ sidebar-main {
   font-size: 0.85em !important;
 }
 
-/* progress bar in the theme gradient */
 #downloadsPanel .downloadProgress {
   height: 4px !important;
   margin-block: 4px 2px !important;
   border: none !important;
   border-radius: 4px !important;
-  background: color-mix(in srgb, white 12%, transparent) !important;
+  background: color-mix(in srgb, var(--en-text) 12%, transparent) !important;
   appearance: none !important;
 }
 #downloadsPanel .downloadProgress::-moz-progress-bar {
   border-radius: 4px !important;
-  background: linear-gradient(90deg, var(--en-accent), var(--en-scroll-bottom, var(--en-accent))) !important;
+  background: linear-gradient(90deg, var(--en-accent), var(--en-accent-2)) !important;
 }
 
-/* action button (folder / retry / cancel): round, appears on hover */
 #downloadsPanel .downloadButton {
   min-width: 30px !important;
   width: 30px !important;
@@ -2652,7 +2226,6 @@ sidebar-main {
 }
 #downloadsPanel .downloadButton .button-icon { fill: currentColor !important; }
 
-/* ---- footer: one line, no extra gap / separator ------------------------ */
 #downloadsPanel #downloadsFooter,
 #downloadsPanel #downloadsFooterButtons {
   margin: 0 !important;
@@ -2679,11 +2252,9 @@ sidebar-main {
 }
 #emptyDownloads { padding: 22px 16px !important; color: var(--en-dl-muted) !important; text-align: center !important; }
 
-/* opening animation */
 #downloadsPanel-mainView { animation: en-dl-in 200ms cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes en-dl-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
 
-/* ---- Library window (Downloads list) ------------------------------------ */
 #places #downloadsListBox,
 #downloadsListBox.allDownloadsView {
   background: transparent !important;
@@ -2707,7 +2278,7 @@ sidebar-main {
 #places #downloadsListBox .downloadMainArea { background: transparent !important; }
 #places #downloadsListBox .downloadTypeIcon {
   width: 32px !important; height: 32px !important; padding: 6px !important; margin-inline-end: 10px !important;
-  border-radius: 9px !important; background: color-mix(in srgb, white 6%, transparent) !important; box-sizing: border-box !important;
+  border-radius: 9px !important; background: color-mix(in srgb, var(--en-text) 6%, transparent) !important; box-sizing: border-box !important;
 }
 #places #downloadsListBox .downloadDetails { color: var(--en-dl-muted) !important; opacity: 1 !important; }
 #places #downloadsListBox .downloadButton {
@@ -2717,7 +2288,7 @@ sidebar-main {
   background: color-mix(in srgb, var(--en-accent) 22%, transparent) !important; color: var(--en-accent) !important;
 }
 #places #downloadsListBox .downloadProgress::-moz-progress-bar {
-  background: linear-gradient(90deg, var(--en-accent), var(--en-scroll-bottom, var(--en-accent))) !important;
+  background: linear-gradient(90deg, var(--en-accent), var(--en-accent-2)) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2727,29 +2298,22 @@ sidebar-main {
 
 
 /* ---------------------------------------------------------------------
-   34) LIBRARY WINDOW (Ctrl+Shift+O / Ctrl+Shift+Y) – Windrad glass
-   History, Downloads, Tags, Bookmarks: one gradient for the whole window,
-   glass toolbar, rounded search field, sidebar and lists in theme colors.
+   25) LIBRARY-FENSTER (Strg+Umschalt+O / Strg+Umschalt+Y) & KONTEXTMENÜS
    --------------------------------------------------------------------- */
 #places {
-  /* colors used below */
   --lib-text:   var(--wd-text, #eee7f6);
   --lib-muted:  color-mix(in srgb, var(--lib-text) 58%, transparent);
   --lib-accent: var(--en-accent, var(--wd-accent, #ff7a95));
-  --lib-line:   color-mix(in srgb, white 9%, transparent);
-  --lib-hover:  color-mix(in srgb, white 8%, transparent);
-  --lib-sel:    color-mix(in srgb, var(--lib-accent) 18%, transparent);
+  --lib-line:   color-mix(in srgb, var(--lib-text) 10%, transparent);
+  --lib-hover:  color-mix(in srgb, var(--lib-accent) 10%, color-mix(in srgb, var(--lib-text) 7%, transparent));
+  --lib-sel:    color-mix(in srgb, var(--lib-accent) 20%, transparent);
 }
-/* the gradient only below the toolbar (the root also sits under the
-   Windows title bar – painting it there breaks the title bar) */
 #places #placesView {
   background:
     radial-gradient(ellipse 45% 60% at 95% 0%, color-mix(in srgb, var(--lib-accent) 7%, transparent), transparent 70%),
     linear-gradient(120deg, var(--wd-night, #0f2a3a) 0%, var(--wd-blue, #1d2a4a) 40%, var(--wd-violet, #2c2144) 70%, var(--wd-wine, #321f3c) 100%) !important;
   color: var(--lib-text) !important;
 }
-
-/* every area lets the gradient shine through */
 #places #placesList, #places #placeContent, #places #contentView, #places #detailsPane,
 #places #downloadsListBox, #places #infoBox, #places .contentPane {
   background: transparent !important;
@@ -2758,12 +2322,7 @@ sidebar-main {
   border-color: var(--lib-line) !important;
   appearance: none !important;
 }
-
-/* toolbar: keeps Firefox's own background – it is joined to the Windows
-   title bar above it, changing it makes the title bar look broken */
-#places #placesToolbar {
-  padding: 6px 8px !important;
-}
+#places #placesToolbar { padding: 6px 8px !important; }
 #places #placesToolbar toolbarbutton, #places #placesToolbar button,
 #places #placesMenu > menu, #places #organizeButton {
   appearance: none !important;
@@ -2781,14 +2340,13 @@ sidebar-main {
 }
 #places #placesToolbar [disabled] { opacity: .4 !important; }
 
-/* search field */
 #places #searchFilter {
   appearance: none !important;
   min-height: 32px !important;
   padding-inline: 10px !important;
   border: 1px solid var(--lib-line) !important;
   border-radius: 99px !important;
-  background: color-mix(in srgb, white 6%, transparent) !important;
+  background: color-mix(in srgb, var(--lib-text) 6%, transparent) !important;
   color: var(--lib-text) !important;
   transition: border-color 150ms ease, box-shadow 150ms ease !important;
 }
@@ -2797,7 +2355,6 @@ sidebar-main {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--lib-accent) 45%, transparent), 0 0 12px color-mix(in srgb, var(--lib-accent) 22%, transparent) !important;
 }
 
-/* splitter between sidebar and list */
 #places #splitter, #places splitter {
   appearance: none !important;
   background: var(--lib-line) !important;
@@ -2805,7 +2362,6 @@ sidebar-main {
   min-width: 1px !important; width: 1px !important;
 }
 
-/* sidebar tree (History / Downloads / Tags / Bookmarks) */
 #places #placesList { padding: 6px 4px !important; }
 #places #placesList treechildren::-moz-tree-row {
   min-height: 30px !important;
@@ -2824,7 +2380,6 @@ sidebar-main {
 #places #placesList treechildren::-moz-tree-twisty { fill: var(--lib-muted) !important; -moz-context-properties: fill !important; }
 #places #placesList treechildren::-moz-tree-image(selected) { fill: var(--lib-accent) !important; }
 
-/* content list for History / Bookmarks / Tags */
 #places #placeContent treecols, #places #placeContent treecol {
   appearance: none !important;
   background: transparent !important;
@@ -2840,25 +2395,15 @@ sidebar-main {
 #places #placeContent treechildren::-moz-tree-cell-text { color: var(--lib-text) !important; }
 #places #placeContent treechildren::-moz-tree-cell-text(selected) { color: var(--lib-text) !important; }
 
-/* details of a bookmark (bottom area) */
 #places #detailsPane { border-top: 1px solid var(--lib-line) !important; padding: 8px !important; }
 #places #detailsPane input, #places #detailsPane textarea, #places #detailsPane menulist {
   appearance: none !important;
   border: 1px solid var(--lib-line) !important; border-radius: 8px !important;
-  background: color-mix(in srgb, white 6%, transparent) !important; color: var(--lib-text) !important;
+  background: color-mix(in srgb, var(--lib-text) 6%, transparent) !important; color: var(--lib-text) !important;
 }
-
-/* scrollbars in the accent color */
 #places scrollbar, #places * { scrollbar-color: color-mix(in srgb, var(--lib-accent) 55%, transparent) transparent; }
 
-
-/* ---------------------------------------------------------------------
-   35) RECHTSKLICK- & KONTEXTMENÜS in den Farben des aktuellen Themes
-   Gilt für alle Menüs: Rechtsklick auf Seiten, Tabs, Links, Lesezeichen,
-   Toolbar. Farben kommen automatisch aus der gewählten Palette
-   (userchrome.palette.* bzw. Abschnitt 9). Ohne Windrad-Theme werden die
-   Akzentfarbe von Firefox und ein dunkles Glas genommen.
-   --------------------------------------------------------------------- */
+/* Rechtsklick- & Kontextmenüs in den Theme-Farben */
 :root {
   --cm-bg1:    var(--wd-night,  #1c1b22);
   --cm-bg2:    var(--wd-wine,   #24222c);
@@ -2872,24 +2417,22 @@ sidebar-main {
 menupopup {
   --panel-background: var(--cm-panel) !important;
   --panel-color: var(--cm-text) !important;
-  --panel-border-color: color-mix(in srgb, var(--cm-accent) 22%, var(--cm-line)) !important;
+  --panel-border-color: color-mix(in srgb, var(--cm-accent) 24%, var(--cm-line)) !important;
   --panel-border-radius: 12px !important;
   --panel-padding: 6px !important;
   --panel-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
   color: var(--cm-text) !important;
 }
 
-/* Hintergrund: leichter Verlauf in den Theme-Farben */
 menupopup::part(content) {
   background:
-    radial-gradient(ellipse 80% 60% at 100% 0%, color-mix(in srgb, var(--cm-accent) 10%, transparent), transparent 70%),
-    linear-gradient(160deg, var(--cm-bg1) 0%, var(--cm-panel) 55%, var(--cm-bg2) 100%) !important;
-  border: 1px solid color-mix(in srgb, var(--cm-accent) 22%, var(--cm-line)) !important;
+    radial-gradient(ellipse 80% 60% at 100% 0%, color-mix(in srgb, var(--cm-accent) 12%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--cm-bg1) 92%, transparent) 0%, color-mix(in srgb, var(--cm-panel) 90%, transparent) 55%, color-mix(in srgb, var(--cm-bg2) 92%, transparent) 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--cm-accent) 24%, var(--cm-line)) !important;
   border-radius: 12px !important;
   padding: 6px !important;
 }
 
-/* Einträge */
 menupopup > menuitem,
 menupopup > menu {
   color: var(--cm-text) !important;
@@ -2912,7 +2455,6 @@ menupopup > menuitem[disabled][_moz-menuactive] {
   background-color: transparent !important;
 }
 
-/* Tastenkürzel rechts + Unterstrich-Buchstaben */
 menupopup .menu-accel,
 menupopup .menu-iconic-accel {
   color: color-mix(in srgb, var(--cm-text) 55%, transparent) !important;
@@ -2922,7 +2464,6 @@ menupopup menuitem[_moz-menuactive] .menu-iconic-accel {
   color: var(--cm-accent) !important;
 }
 
-/* Häkchen / Radio-Punkte / Untermenü-Pfeile in der Akzentfarbe */
 menupopup menuitem[checked="true"] .menu-iconic-left,
 menupopup menuitem[type="checkbox"][checked="true"],
 menupopup menuitem[type="radio"][checked="true"] {
@@ -2932,7 +2473,6 @@ menupopup menuitem[type="radio"][checked="true"] {
 menupopup menu > .menu-right { fill: color-mix(in srgb, var(--cm-text) 60%, transparent) !important; }
 menupopup menu[_moz-menuactive] > .menu-right { fill: var(--cm-accent) !important; }
 
-/* Trennlinien */
 menupopup > menuseparator {
   border-top-color: var(--cm-line) !important;
   margin-block: 4px !important;
@@ -2942,7 +2482,6 @@ menupopup > menuseparator::before {
   border-top-color: var(--cm-line) !important;
 }
 
-/* Obere Leiste im Seiten-Rechtsklick (Zurück / Vor / Neu laden / Stern) */
 #context-navigation {
   margin-bottom: 2px !important;
 }
@@ -2962,53 +2501,41 @@ menupopup > menuseparator::before {
   fill: var(--cm-accent) !important;
 }
 
-
-/* ---------------------------------------------------------------------
-   36) DROPDOWNS AUF WEBSEITEN (<select>) lesbar machen
-   Die Seite gibt jedem Eintrag eine eigene (oft weiße) Hintergrundfarbe,
-   Abschnitt 35 setzt aber die Theme-Textfarbe darüber -> helle Schrift
-   auf weißem Grund. Hier wird der Hintergrund ans Theme angepasst.
-   --------------------------------------------------------------------- */
+/* Webseiten-<select>-Dropdowns konsistent in den Theme-Farben & immer lesbar */
 #ContentSelectDropdown > menupopup {
-  color-scheme: dark !important;
-  --panel-background: #1b2219 !important;
-  --panel-color: #eef2e6 !important;
-  background: #1b2219 !important;
+  --panel-background: var(--cm-panel) !important;
+  --panel-color: var(--cm-text) !important;
+  background: var(--cm-panel) !important;
   appearance: none !important;
 }
 #ContentSelectDropdown > menupopup::part(content),
 #ContentSelectDropdown > menupopup::part(arrowscrollbox),
 #ContentSelectDropdown > menupopup::part(arrowscrollbox-scrollbox) {
-  background: #1b2219 !important;
+  background: var(--cm-panel) !important;
 }
 #ContentSelectDropdown menuitem,
 #ContentSelectDropdown menucaption {
   background: transparent !important;
-  color: #1b2219 !important;            /* dunkle Schrift auf hellem Grund */
+  color: var(--cm-text) !important;
 }
 #ContentSelectDropdown menuitem[_moz-menuactive] {
-  background: #2c3a26 !important;       /* Hover: dunkel */
-  color: #eef2e6 !important;            /* Hover: helle Schrift */
+  background: var(--cm-hover) !important;
+  color: var(--cm-text) !important;
 }
 #ContentSelectDropdown menuitem[selected="true"]:not([_moz-menuactive]) {
-  background: #e3ebd5 !important;       /* ausgewählter Eintrag: hellgrün */
-  color: #1b2219 !important;
+  background: color-mix(in srgb, var(--cm-accent) 26%, transparent) !important;
+  color: var(--cm-text) !important;
   font-weight: 600 !important;
 }
 #ContentSelectDropdown menuitem[disabled] {
-  color: rgba(27, 34, 25, 0.4) !important;
+  color: color-mix(in srgb, var(--cm-text) 40%, transparent) !important;
 }
 
 
 /* ---------------------------------------------------------------------
-   37) HELL-MODUS (für helle Paletten)
-   Wird automatisch aktiv bei: paper, snow, rosequartz, sagelight, cloud
+   26) HELL-MODUS (für helle Paletten)
+   Automatisch aktiv bei: paper, snow, rosequartz, sagelight, cloud
    Eigene helle Palette? about:config -> Boolean "userchrome.light" = true
-   Warum nötig: Firefox rendert die Oberfläche sonst weiter im dunklen
-   Modus, und Glas/Rahmen/Download-Karten sind oben mit Weiß gemischt ->
-   auf hellem Grund unsichtbar. Hier wird alles auf Dunkel-auf-Hell gedreht.
-   Dieser Abschnitt steht absichtlich ganz am Ende (gewinnt gegen alles
-   davor).
    --------------------------------------------------------------------- */
 @media -moz-pref("userchrome.light"),
        -moz-pref("userchrome.palette.paper"),
@@ -3017,8 +2544,6 @@ menupopup > menuseparator::before {
        -moz-pref("userchrome.palette.sagelight"),
        -moz-pref("userchrome.palette.cloud") {
 
-  /* Firefox-Farbschema hart auf "hell" zwingen (auch gegen Windows-Dunkelmodus
-     und Firefox' eigene :root[lwtheme]-Regeln) */
   :root,
   :root[lwtheme],
   :root[lwtheme-brighttext],
@@ -3026,17 +2551,18 @@ menupopup > menuseparator::before {
   #titlebar,
   #nav-bar,
   #TabsToolbar,
+  #PersonalToolbar,
   #tabbrowser-tabs,
   #sidebar-main,
   sidebar-main,
   #urlbar,
+  findbar,
   panel,
   menupopup {
     color-scheme: light !important;
   }
 
   :root {
-    /* Firefox-Design-Token (Nova): Text & Symbole */
     --text-color: var(--wd-text) !important;
     --text-color-deemphasized: color-mix(in srgb, var(--wd-text) 65%, transparent) !important;
     --icon-color: var(--wd-text) !important;
@@ -3051,7 +2577,6 @@ menupopup > menuseparator::before {
     --urlbar-icon-fill: var(--wd-text) !important;
     --toolbar-field-icon-fill: var(--wd-text) !important;
 
-    /* Text & Symbole dunkel */
     --toolbar-color: var(--wd-text) !important;
     --lwt-text-color: var(--wd-text) !important;
     --tab-selected-textcolor: var(--wd-text) !important;
@@ -3062,46 +2587,59 @@ menupopup > menuseparator::before {
     --arrowpanel-color: var(--wd-text) !important;
     --sidebar-text-color: var(--wd-text) !important;
 
-    /* Adressleisten-Feld hell */
     --toolbar-field-background-color: color-mix(in srgb, white 55%, var(--wd-night)) !important;
     --toolbar-field-focus-background-color: #ffffff !important;
     --toolbar-field-border-color: color-mix(in srgb, var(--wd-text) 16%, transparent) !important;
     --arrowpanel-border-color: color-mix(in srgb, var(--wd-text) 16%, transparent) !important;
 
-    /* Glas: dunkel statt weiß getönt */
-    --en-glass:         color-mix(in srgb, var(--wd-text) 6%, transparent) !important;
-    --en-glass-hover:   color-mix(in srgb, var(--wd-text) 11%, transparent) !important;
-    --en-glass-border:  color-mix(in srgb, var(--wd-text) 16%, transparent) !important;
-    --en-glass-shine:   inset 0 1px 0 color-mix(in srgb, white 70%, transparent) !important;
-    --en-active-border: color-mix(in srgb, var(--wd-accent) 60%, black) !important;
-    --en-active-bg:     color-mix(in srgb, var(--wd-accent) 20%, white) !important;
-    --en-open-border:   color-mix(in srgb, var(--wd-accent) 55%, var(--wd-text)) !important;
-    --en-popup-bg:      color-mix(in srgb, var(--wd-panel) 94%, transparent) !important;
-    --en-text:          var(--wd-text) !important;
-    --en-text-muted:    color-mix(in srgb, var(--wd-text) 65%, transparent) !important;
-    --en-domain-color:  color-mix(in srgb, var(--wd-accent) 85%, black) !important;
-    --en-close-hover:   #c0334a !important;
-    --en-splitter-color: color-mix(in srgb, var(--wd-text) 18%, transparent) !important;
+    /* Themenabhängiges helles Glas */
+    --en-glass:           color-mix(in srgb, var(--wd-accent) 6%, color-mix(in srgb, var(--wd-text) 6%, transparent)) !important;
+    --en-glass-hover:     color-mix(in srgb, var(--wd-accent) 12%, color-mix(in srgb, var(--wd-text) 10%, transparent)) !important;
+    --en-glass-border:    color-mix(in srgb, var(--wd-accent) 20%, color-mix(in srgb, var(--wd-text) 15%, transparent)) !important;
+    --en-glass-shine:     inset 0 1px 0 color-mix(in srgb, white 75%, transparent) !important;
 
-    /* Download-Panel */
+    --en-tab-inactive-bg:     color-mix(in srgb, var(--wd-text) 5%, transparent) !important;
+    --en-tab-inactive-border: color-mix(in srgb, var(--wd-text) 9%, transparent) !important;
+    --en-tab-hover-bg:        color-mix(in srgb, var(--wd-accent) 11%, color-mix(in srgb, white 52%, transparent)) !important;
+    --en-tab-hover-border:    color-mix(in srgb, var(--wd-accent) 28%, color-mix(in srgb, var(--wd-text) 14%, transparent)) !important;
+
+    --en-active-top:      color-mix(in srgb, var(--wd-accent) 18%, white) !important;
+    --en-active-bottom:   color-mix(in srgb, var(--wd-accent) 10%, color-mix(in srgb, var(--wd-panel) 90%, white)) !important;
+    --en-active-bg:       color-mix(in srgb, var(--wd-accent) 20%, white) !important;
+    --en-active-gradient: linear-gradient(180deg, var(--en-active-top) 0%, var(--en-active-bottom) 100%) !important;
+    --en-active-border:   color-mix(in srgb, var(--wd-accent) 58%, color-mix(in srgb, var(--wd-text) 20%, transparent)) !important;
+    --en-active-shadow:   0 2px 8px color-mix(in srgb, var(--wd-text) 12%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+
+    --en-pinned-bg:       color-mix(in srgb, var(--wd-accent) 8%, color-mix(in srgb, white 50%, transparent)) !important;
+    --en-pinned-border:   color-mix(in srgb, var(--wd-text) 14%, transparent) !important;
+    --en-pinned-shadow:   0 2px 10px color-mix(in srgb, var(--wd-accent) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+
+    --en-open-border:     color-mix(in srgb, var(--wd-accent) 55%, var(--wd-text)) !important;
+    --en-popup-bg:        color-mix(in srgb, var(--wd-accent) 5%, color-mix(in srgb, var(--wd-panel) 92%, white)) !important;
+    --en-popup-border:    color-mix(in srgb, var(--wd-accent) 26%, color-mix(in srgb, var(--wd-text) 16%, transparent)) !important;
+    --en-popup-shadow:    0 12px 28px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+
+    --en-text:            var(--wd-text) !important;
+    --en-text-muted:      color-mix(in srgb, var(--wd-text) 65%, transparent) !important;
+    --en-domain-color:    color-mix(in srgb, var(--wd-accent) 85%, black) !important;
+    --en-close-hover:     #c0334a !important;
+    --en-splitter-color:  color-mix(in srgb, var(--wd-text) 18%, transparent) !important;
+
     --en-dl-row:   color-mix(in srgb, var(--wd-text) 5%, transparent) !important;
     --en-dl-hover: color-mix(in srgb, var(--wd-text) 10%, transparent) !important;
     --en-dl-line:  color-mix(in srgb, var(--wd-text) 14%, transparent) !important;
     --en-dl-muted: color-mix(in srgb, var(--wd-text) 62%, transparent) !important;
 
-    /* Kontextmenüs */
     --cm-line:  color-mix(in srgb, var(--wd-text) 16%, transparent) !important;
     --cm-hover: color-mix(in srgb, var(--wd-accent) 22%, transparent) !important;
   }
 
-  /* Library-Fenster */
   #places {
     --lib-line:  color-mix(in srgb, var(--wd-text) 14%, transparent) !important;
     --lib-hover: color-mix(in srgb, var(--wd-text) 9%, transparent) !important;
     --lib-sel:   color-mix(in srgb, var(--wd-accent) 22%, transparent) !important;
   }
 
-  /* fest eingebaute Weiß-Mischungen -> dunkel */
   #downloadsPanel .downloadTypeIcon,
   #places #downloadsListBox .downloadTypeIcon {
     background: color-mix(in srgb, var(--wd-text) 8%, transparent) !important;
@@ -3117,8 +2655,6 @@ menupopup > menuseparator::before {
     color: var(--wd-text) !important;
   }
 
-  /* Tab-Titel (horizontal + vertikal), Sidebar, "New Tab", Fenster-Knöpfe:
-     Text explizit dunkel, nicht abhängig von Firefox' Variablen */
   .tabbrowser-tab,
   .tabbrowser-tab .tab-label,
   .tabbrowser-tab .tab-text,
@@ -3135,14 +2671,14 @@ menupopup > menuseparator::before {
   #urlbar .urlbar-input,
   .urlbarView-row,
   .urlbarView-title,
-  .urlbarView-url {
+  .urlbarView-url,
+  findbar .findbar-textbox {
     color: var(--wd-text) !important;
   }
   .tabbrowser-tab:not([selected]) .tab-label {
-    opacity: 0.85 !important;
+    opacity: 0.72 !important;
   }
 
-  /* Symbole die über context-fill gezeichnet werden */
   .titlebar-button,
   .toolbarbutton-badge-stack,
   #identity-icon,
@@ -3160,7 +2696,6 @@ menupopup > menuseparator::before {
     fill: var(--wd-text) !important;
   }
 
-  /* Symbole in der Toolbar sicher dunkel */
   #nav-bar toolbarbutton,
   #TabsToolbar toolbarbutton,
   #sidebar-main {
