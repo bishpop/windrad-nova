@@ -4,6 +4,8 @@ A glassmorphism `userChrome.css` theme for Firefox: floating rounded content
 area, vertical tabs in a Zen-like style, smooth animations and several color
 palettes. Everything is plain CSS – no scripts, no extra software.
 
+![CSS Showcase on Hanami Dusk](screenshots/example.png)
+
 ---
 
 ## Features
